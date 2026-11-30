@@ -1,5 +1,5 @@
 /* 场景英语工作台 - Service Worker (cache-first, 离线可用) */
-const CACHE = 'scene-english-1796040613';
+const CACHE = 'scene-english-1796042228';
 const ASSETS = [
   './', './index.html', './manifest.json',
   './icon-192.png', './icon-512.png'
