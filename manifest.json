@@ -1,0 +1,16 @@
+{
+  "name": "场景英语工作台",
+  "short_name": "场景英语",
+  "description": "结合实际场景的英语学习平台：生词、长难句、阅读、口语，跨期总词库与朗读",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f1419",
+  "theme_color": "#0f1419",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f1419">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="场景英语">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>场景英语工作台</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#1a222b; --panel2:#222d38; --line:#313e4b;
+    --txt:#e6edf3; --muted:#9fb0c0; --accent:#4dd0b1; --accent2:#f2b84b;
+    --speak:#3b82f6; --done:#2f9e6f; --shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.6;font-size:15px}
+  a{color:var(--accent)}
+  .app{display:flex;min-height:100vh}
+
+  /* ---------- Sidebar ---------- */
+  aside{width:250px;flex:none;background:var(--panel);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .brand{padding:22px 20px 16px;border-bottom:1px solid var(--line)}
+  .brand h1{margin:0;font-size:19px;letter-spacing:.5px}
+  .brand h1 span{color:var(--accent)}
+  .brand p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .nav{padding:12px;overflow-y:auto;flex:1}
+  .nav-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;
+    padding:12px 8px 6px}
+  .issue-item{padding:11px 12px;border-radius:10px;cursor:pointer;margin-bottom:6px;
+    border:1px solid transparent;transition:.15s}
+  .issue-item:hover{background:var(--panel2)}
+  .issue-item.active{background:var(--panel2);border-color:var(--accent)}
+  .issue-item .t{font-weight:600;font-size:14px}
+  .issue-item .s{font-size:12px;color:var(--muted);margin-top:2px}
+  .mod-list{display:flex;flex-direction:column;gap:2px}
+  .mod-item{padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--muted)}
+  .mod-item:hover{background:var(--panel2);color:var(--txt)}
+  .mod-item.active{background:var(--panel2);color:var(--accent);font-weight:600}
+  .side-foot{padding:14px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+
+  /* ---------- Main ---------- */
+  main{flex:1;min-width:0;padding:0 0 80px}
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(15,20,25:.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+    padding:14px 32px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topbar h2{margin:0;font-size:17px}
+  .topbar .src{font-size:12px;color:var(--muted);flex:1;min-width:180px}
+  .rate-ctrl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+  .rate-ctrl input{width:110px;accent-color:var(--accent)}
+  .rate-val{width:32px;text-align:right;color:var(--txt);font-variant-numeric:tabular-nums}
+
+  .content{max-width:900px;margin:0 auto;padding:28px 32px}
+  .hero{background:linear-gradient(135deg,#1c2a33,#1a222b);border:1px solid var(--line);
+    border-radius:16px;padding:24px 26px;margin-bottom:28px}
+  .hero .scene{display:inline-block;font-size:12px;color:var(--accent2);
+    border:1px solid #6b5220;background:#3a2f16;padding:3px 10px;border-radius:20px}
+  .hero h3{margin:12px 0 8px;font-size:22px}
+  .hero p{margin:4px 0;color:var(--muted)}
+  .hero .goal{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+  .hero .goal b{color:var(--accent)}
+
+  .section{margin-bottom:34px;scroll-margin-top:70px}
+  .section h3{font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+  .section h3 .num{background:var(--accent);color:#06231d;font-size:12px;font-weight:800;
+    width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
+  .section .desc{color:var(--muted);font-size:13px;margin:0 0 16px}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:16px 18px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .group-title{font-size:14px;color:var(--accent2);font-weight:600;margin:22px 0 10px}
+
+  /* word card */
+  .word-row{display:flex;align-items:flex-start;gap:12px}
+  .word-main{flex:1;min-width:0}
+  .word-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .word{font-size:18px;font-weight:700}
+  .ipa{color:var(--accent2);font-size:13px}
+  .pos{font-size:12px;color:var(--muted);font-style:italic}
+  .cn{font-size:14px;margin:3px 0 0}
+  .ex{background:var(--panel2);border-radius:8px;padding:8px 12px;margin-top:9px;font-size:13.5px}
+  .ex .en-line{display:flex;align-items:center;gap:8px}
+  .ex .en-txt{flex:1}
+  .ex .ex-cn{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .actions{display:flex;flex-direction:column;gap:6px;flex:none}
+  .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--txt);cursor:pointer;font-size:15px;
+    display:flex;align-items:center;justify-content:center;transition:.15s}
+  .icon-btn:hover{border-color:var(--accent)}
+  .icon-btn.speaking{background:var(--speak);border-color:var(--speak);color:#fff;
+    animation:pulse 1s infinite}
+  .icon-btn.mastered{background:var(--done);border-color:var(--done);color:#fff}
+  @keyframes pulse{50%{opacity:.6}}
+
+  /* sentence */
+  .sent-en{font-size:16px;line-height:1.75;margin-bottom:12px}
+  .breakdown{margin:10px 0;padding-left:18px}
+  .breakdown li{margin:5px 0;font-size:13.5px;color:#c8d6e2}
+  .trans{background:var(--panel2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
+    padding:10px 14px;font-size:14px;margin:12px 0}
+  .pattern-box{font-size:13px;color:var(--muted);border:1px dashed var(--line);
+    border-radius:8px;padding:10px 14px}
+  .pattern-box b{color:var(--accent2)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:8px;
+    padding:8px 12px;font-size:13px;cursor:pointer}
+  .chip:hover{border-color:var(--accent)}
+
+  /* reading */
+  .quiz-q{font-weight:600;margin-bottom:4px}
+  .quiz-cn{color:var(--muted);font-size:13px;margin-bottom:8px}
+  .quiz-ans{display:none;margin-top:10px;padding:10px 14px;background:#143027;
+    border-left:3px solid var(--done);border-radius:0 8px 8px 0;font-size:13.5px}
+  .quiz-ans.open{display:block}
+  .quiz-ans .ref{color:var(--muted);font-size:12px;margin-top:4px}
+  .quiz-btns{display:flex;gap:8px}
+
+  /* dialogue */
+  .dlg-line{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .dlg-line:last-child{border-bottom:none}
+  .spk{width:26px;height:26px;border-radius:50%;background:var(--accent2);color:#3a2f16;
+    font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+  .spk.B{background:var(--accent);color:#06231d}
+  .dlg-body{flex:1}
+  .dlg-en{font-size:15px;display:flex;align-items:center;gap:8px}
+  .dlg-cn{color:var(--muted);font-size:13px;margin-top:2px}
+  .dlg-tip{font-size:12px;color:var(--accent2);margin-top:3px}
+
+  .mini-speak{border:none;background:none;color:var(--speak);cursor:pointer;font-size:14px;
+    padding:2px 4px;flex:none}
+  .mini-speak:hover{text-shadow:0 0 8px var(--speak)}
+  .mini-speak.speaking{animation:pulse 1s infinite}
+
+  /* checklist */
+  .check-item{display:flex;align-items:center;gap:10px;padding:10px 0;
+    border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+  .check-item:last-child{border-bottom:none}
+  .check-item input{width:18px;height:18px;accent-color:var(--done);cursor:pointer}
+  .check-item.done span{color:var(--muted);text-decoration:line-through}
+
+  /* notebook drawer */
+  .drawer{position:fixed;right:0;top:0;width:380px;max-width:92vw;height:100vh;
+    background:var(--panel);border-left:1px solid var(--line);z-index:50;
+    transform:translateX(100%);transition:.25s;box-shadow:-10px 0 40px rgba(0,0,0,.5);
+    display:flex;flex-direction:column}
+  .drawer.open{transform:none}
+  .drawer-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;
+    justify-content:space-between;align-items:center}
+  .drawer-head h3{margin:0;font-size:16px}
+  .close-x{background:none;border:none;color:var(--txt);font-size:22px;cursor:pointer}
+  .drawer-body{padding:16px 20px;overflow-y:auto;flex:1}
+  .nb-empty{color:var(--muted);text-align:center;padding:40px 10px;font-size:13px}
+  .nb-word{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .nb-word .w{flex:1}
+  .nb-word .w .w-en{font-weight:700;font-size:15px}
+  .nb-word .w .w-cn{font-size:12px;color:var(--muted)}
+  .nb-word .src-tag{font-size:10px;color:var(--accent2);border:1px solid #6b5220;
+    border-radius:6px;padding:1px 6px}
+  .drawer-foot{padding:14px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+
+  .fab{position:fixed;right:24px;bottom:24px;z-index:40;background:var(--accent);
+    color:#06231d;border:none;border-radius:30px;padding:12px 20px;font-size:14px;
+    font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
+  .fab:hover{filter:brightness(1.08)}
+
+  .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);
+    background:var(--panel2);border:1px solid var(--line);padding:10px 18px;border-radius:10px;
+    font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- 平台：词库 / 复习 / 统计 / 管理 ---------- */
+  .plat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 16px}
+  .plat-tabs button{background:var(--panel);border:1px solid var(--line);color:var(--muted);
+    padding:7px 14px;border-radius:20px;cursor:pointer;font-size:13px}
+  .plat-tabs button:hover{border-color:var(--accent);color:var(--txt)}
+  .plat-tabs button.active{background:var(--accent);border-color:var(--accent);color:#06231d;font-weight:700}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .filters input,.filters select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+    border-radius:8px;padding:8px 10px;font-size:13px}
+  .filters input[type=text]{flex:1;min-width:180px}
+  .filters .cnt{color:var(--muted);font-size:12px;margin-left:auto;white-space:nowrap}
+  .src-tag{display:inline-block;font-size:11px;color:var(--accent2);background:#3a2f16;
+    border:1px solid #6b5220;border-radius:10px;padding:1px 8px;margin-left:6px}
+  .btn-mini{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+    border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12.5px}
+  .btn-mini:hover{border-color:var(--accent)}
+  .btn-mini.pri{background:var(--accent);color:#06231d;border-color:var(--accent);font-weight:700}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .stat-box .n{font-size:26px;font-weight:800;color:var(--accent)}
+  .stat-box .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .bar{height:6px;background:var(--panel2);border-radius:4px;margin-top:8px;overflow:hidden}
+  .bar>i{display:block;height:100%;background:var(--done);border-radius:4px}
+  .issue-manage-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .issue-manage-row .im-t{flex:1}
+  .issue-manage-row .im-t .t{font-weight:600}
+  .issue-manage-row .im-t .s{font-size:12px;color:var(--muted)}
+  .switch{width:42px;height:24px;border-radius:14px;background:var(--line);border:none;cursor:pointer;
+    position:relative;transition:.2s;flex:none}
+  .switch::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+    background:#fff;transition:.2s}
+  .switch.on{background:var(--done)}
+  .switch.on::after{left:21px}
+  .quiz-q{font-size:22px;font-weight:700;margin:8px 0 4px}
+  .quiz-opt{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);
+    color:var(--txt);border-radius:10px;padding:12px 16px;margin:8px 0;cursor:pointer;font-size:14px}
+  .quiz-opt:hover{border-color:var(--accent)}
+  .quiz-opt.right{background:#14382a;border-color:var(--done);color:#7fe0b0}
+  .quiz-opt.wrong{background:#3a1d1d;border-color:#c05b5b;color:#f0a0a0}
+  .quiz-score{font-size:14px;color:var(--muted);margin:10px 0}
+
+  .platform{position:fixed;inset:0;z-index:80;background:rgba(15,20,25,.97);
+    display:none;overflow-y:auto}
+  .platform.open{display:block}
+  .platform-inner{max-width:960px;margin:0 auto;padding:24px 32px 80px}
+  .platform-head{display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+  .platform-head h2{margin:0;font-size:20px}
+
+  @media(max-width:760px){
+    aside{width:100%;height:auto;position:static;flex-direction:column;border-right:none}
+    .app{flex-direction:column}
+    .brand{padding:14px 16px 10px}
+    .brand h1{font-size:17px}
+    .nav{display:block;max-height:none;overflow-x:auto;overflow-y:hidden;
+      padding:8px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+      white-space:nowrap;-webkit-overflow-scrolling:touch}
+    .nav .nav-label{display:inline-block;padding:4px 10px 4px 0;font-size:10px}
+    .nav .issue-item,.nav .mod-list{display:inline-block;vertical-align:top;margin:0 4px 0 0}
+    .nav .issue-item{padding:8px 10px;min-width:96px}
+    .nav .issue-item .t{font-size:12px}
+    .nav .issue-item .s{font-size:10px}
+    .nav .mod-list{white-space:nowrap}
+    .nav .mod-item{display:inline-block;padding:7px 10px;font-size:12px}
+    .content{padding:20px 16px}
+    .topbar{padding:12px 16px;gap:8px}
+    .topbar h2{font-size:15px}
+    .topbar .src{flex-basis:100%}
+    .word-row{gap:8px}
+    .platform-inner{padding:18px 16px 80px}
+    .platform-head h2{font-size:17px}
+    .drawer{width:100%;max-width:100vw}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <h1>场景<span>英语</span>工作台</h1>
+      <p>学你真会用到的英语 · 点▶️即可朗读</p>
+    </div>
+    <div class="nav" id="nav"></div>
+    <div class="side-foot">进度自动保存在本机浏览器</div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <h2 id="topTitle">加载中…</h2>
+      <span class="src" id="topSrc"></span>
+      <label class="rate-ctrl">语速
+        <input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.9">
+        <span class="rate-val" id="rateVal">0.9x</span>
+      </label>
+      <label class="rate-ctrl">声音
+        <select id="voiceSel" style="background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:12px;max-width:190px"></select>
+      </label>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<div class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3>📖 我的重点词 <span id="nbCount" style="color:var(--accent)">0</span></h3>
+    <button class="close-x" onclick="closeDrawer()">×</button>
+  </div>
+  <div class="drawer-body" id="nbBody"></div>
+  <div class="drawer-foot">点 🔊 朗读 · 点 × 取消重点。跨期累计，按词去重。</div>
+</div>
+
+<button class="fab" onclick="openDrawer()">📖 重点词 <span id="fabCount">0</span></button>
+<div class="toast" id="toast"></div>
+
+<div class="platform" id="platform">
+  <div class="platform-inner">
+    <div class="platform-head">
+      <h2>🌐 场景英语 · 学习平台</h2>
+      <button class="close-x" onclick="closePlatform()" style="font-size:26px">×</button>
+    </div>
+    <div class="plat-tabs" id="platTabs"></div>
+    <div id="platBody"></div>
+  </div>
+</div>
+
+<script>
+/* === 内联课程数据（原 data.js） === */
+/* 场景英语工作台 —— 课程内容数据
+ * 新增一期：在 ISSUES 数组里追加一个对象即可。
+ * 每个字段都带朗读用的英文文本（en），TTS 直接读它。
+ */
+
+const ISSUES = [
+  {
+    id: "issue01",
+    title: "第 01 期",
+    subtitle: "RT8086B 电源芯片手册",
+    source: "Richtek RT8086B Datasheet V3.0 · 13 页 · 2018",
+    scene: "硬件工程师读英文规格书（datasheet）",
+    goal: "掌握电源领域高频词 + datasheet 万能句型，做到能读、能说、能介绍一颗芯片。",
+
+    vocabGroups: [
+      {
+        group: "A 组 · 描述「电源转换」的核心动词",
+        words: [
+          { word: "convert", ipa: "/kənˈvɜːrt/", pos: "v.", cn: "转换（电压/能量形式）", en: "a step-down DC-DC converter", exCn: "降压 DC-DC 转换器" },
+          { word: "regulate", ipa: "/ˈreɡjuleɪt/", pos: "v.", cn: "调节、稳压", en: "the regulated output voltage is adjustable", exCn: "稳压输出是可调的" },
+          { word: "deliver", ipa: "/dɪˈlɪvər/", pos: "v.", cn: "输出、提供（电流/功率）", en: "while delivering up to 3.5A of output current", exCn: "同时提供最高 3.5A 的输出电流" },
+          { word: "adjust", ipa: "/əˈdʒʌst/", pos: "v.", cn: "调整", en: "the output voltage is adjustable from 0.6V to 3.3V", exCn: "输出电压可在 0.6V 到 3.3V 间调节" },
+          { word: "support", ipa: "/səˈpɔːrt/", pos: "v.", cn: "支持（范围/功能）", en: "can support the input voltage range from 2.8V to 5.5V", exCn: "可支持 2.8V 到 5.5V 的输入电压范围" },
+          { word: "track", ipa: "/træk/", pos: "v.", cn: "跟随、跟踪", en: "VFB voltage will track the internal ramp voltage", exCn: "VFB 电压将跟随内部斜坡电压" }
+        ]
+      },
+      {
+        group: "B 组 · 描述「电路行为」的高频词",
+        words: [
+          { word: "threshold", ipa: "/ˈθreʃhoʊld/", pos: "n.", cn: "阈值、门限", en: "lower than threshold voltage 0.2V", exCn: "低于 0.2V 的阈值电压" },
+          { word: "enable", ipa: "/ɪˈneɪbl/", pos: "v.", cn: "使能、开启", en: "a logic-high enables the converter", exCn: "高电平使能转换器" },
+          { word: "shut down", ipa: "/ˈʃʌt daʊn/", pos: "phr.v.", cn: "关断、停机", en: "forces the IC into shutdown mode", exCn: "迫使芯片进入关断模式" },
+          { word: "trigger", ipa: "/ˈtrɪɡər/", pos: "v.", cn: "触发（保护动作）", en: "the OCP will be triggered", exCn: "过流保护将被触发" },
+          { word: "exceed", ipa: "/ɪkˈsiːd/", pos: "v.", cn: "超过（温度/限值）", en: "when the junction temperature exceeds 140°C", exCn: "当结温超过 140°C" },
+          { word: "sense", ipa: "/sens/", pos: "v.", cn: "检测、采样", en: "the sensed valley inductor current", exCn: "采样到的电感谷值电流" },
+          { word: "eliminate", ipa: "/ɪˈlɪmɪneɪt/", pos: "v.", cn: "消除、省去", en: "eliminate the need for an external Schottky diode", exCn: "省去外部肖特基二极管" },
+          { word: "optimize", ipa: "/ˈɑːptɪmaɪz/", pos: "v.", cn: "优化", en: "transient response to be optimized over a wide range of loads", exCn: "在宽负载范围内优化瞬态响应" }
+        ]
+      },
+      {
+        group: "C 组 · 结构与状态词（读懂句子的 glue）",
+        words: [
+          { word: "internal", ipa: "/ɪnˈtɜːrnl/", pos: "adj.", cn: "内部的（芯片内集成）", en: "the internal synchronous low on-resistance power switches", exCn: "内部同步低导通电阻功率开关" },
+          { word: "external", ipa: "/ɪkˈstɜːrnl/", pos: "adj.", cn: "外部的（外接元件）", en: "via an external resistive divider", exCn: "通过一个外接电阻分压器" },
+          { word: "typical", ipa: "/ˈtɪpɪkl/", pos: "adj.", cn: "典型的（典型值）", en: "The typical soft-start time is 2ms", exCn: "典型软启动时间为 2ms" },
+          { word: "available", ipa: "/əˈveɪləbl/", pos: "adj.", cn: "可用的、可选的", en: "The available input voltage range is from 2.8V to 5.5V", exCn: "可用输入电压范围为 2.8V 到 5.5V" },
+          { word: "compliant", ipa: "/kəmˈplaɪənt/", pos: "adj.", cn: "符合（标准）", en: "RoHS compliant and Halogen Free", exCn: "符合 RoHS 且无卤素" },
+          { word: "hysteresis", ipa: "/ˌhɪstəˈriːsɪs/", pos: "n.", cn: "迟滞、回差", en: "decreases below the hysteresis of 20°C", exCn: "降到 20°C 的迟滞窗口以下" },
+          { word: "reinstate", ipa: "/ˌriːɪnˈsteɪt/", pos: "v.", cn: "恢复（原状态/流程）", en: "the device reinstates the power up sequence", exCn: "器件重新执行上电时序" }
+        ]
+      },
+      {
+        group: "D 组 · 引脚 / 功能名词（Pin Description 专用）",
+        words: [
+          { word: "VIN", ipa: "Voltage Input", pos: "n.", cn: "电源输入", en: "Supply voltage for internal control circuit", exCn: "内部控制电路供电电压" },
+          { word: "FB", ipa: "Feedback", pos: "n.", cn: "反馈", en: "Feedback input. This pin used to set the output voltage", exCn: "反馈输入，用于设定输出电压" },
+          { word: "EN", ipa: "Enable", pos: "n.", cn: "使能", en: "Enable control input. A logic-high enables the converter", exCn: "使能控制输入，高电平使能转换器" },
+          { word: "PGOOD", ipa: "Power Good", pos: "n.", cn: "电源正常指示", en: "Power good indicator, pulled to high when FB is within 10%", exCn: "电源正常指示，FB 在 ±10% 内时拉高" },
+          { word: "GND", ipa: "Ground", pos: "n.", cn: "地", en: "Power ground and analog ground", exCn: "功率地和模拟地" },
+          { word: "ripple", ipa: "/ˈrɪpl/", pos: "n.", cn: "纹波", en: "output voltage ripple", exCn: "输出电压纹波" },
+          { word: "divider", ipa: "/dɪˈvaɪdər/", pos: "n.", cn: "分压器", en: "an external resistive divider", exCn: "一个外接电阻分压器" }
+        ]
+      }
+    ],
+
+    affixNote: "词汇规律：注意 -able（可…的：adjustable / available）、-tion（名词：protection / operation）、re-（再：reinstates）。认识词缀，能猜出一串新词。",
+
+    sentences: [
+      {
+        title: "句 1 · General Description（第 1 页）",
+        en: "The RT8086B is a high efficiency, synchronous step-down DC-DC converter. The available input voltage range is from 2.8V to 5.5V and the regulated output voltage is adjustable from 0.6V to 3.3V while delivering up to 3.5A of output current.",
+        breakdown: [
+          "The RT8086B = 主语（产品名）",
+          "is a ... converter = 系表结构：『是一个…转换器』（中文常省略『是一个』）",
+          "high efficiency, synchronous step-down DC-DC = 一串前置定语，按效率→拓扑→功能→类型排列",
+          "range is from A to B = 范围表达：从…到…",
+          "while delivering... = 现在分词作伴随状语：『同时能提供…』"
+        ],
+        translation: "RT8086B 是一款高效率、同步降压型 DC-DC 转换器。其可用输入电压范围为 2.8V 至 5.5V，稳压输出可在 0.6V 至 3.3V 间调节，同时可提供最高 3.5A 的输出电流。",
+        pattern: "照葫芦画瓢：The XXX is a low-power wireless sensor. The supply voltage is from 1.8V to 3.6V, while consuming only 5µA in sleep mode."
+      },
+      {
+        title: "句 2 · Operation 核心句（第 3 页）",
+        en: "When the load current increases, it causes a drop in the feedback voltage relative to the reference, then the COMP voltage rises to allow higher inductor current to match the load current.",
+        breakdown: [
+          "When A increases = 时间状语从句：『当 A 增大时』",
+          "it causes a drop in B = 主句：『它导致 B 下降』（cause a drop/rise in… 描述量变化的高频句型）",
+          "relative to the reference = 介词短语：『相对于基准』",
+          "then ... rises to allow ... to match ... = 结果链：『于是…升高，以允许…去匹配…』",
+          "这是典型的因果链叙述：一个量变化 → 另一个量变化 → 系统响应"
+        ],
+        translation: "当负载电流增大时，会导致反馈电压相对于基准电压下降，随后 COMP 电压上升，允许更大的电感电流来匹配负载电流。",
+        pattern: "照葫芦画瓢：When the temperature rises, it causes an increase in leakage current, then the controller reduces the output to protect the device."
+      },
+      {
+        title: "句 3 · 保护机制句（第 3 页 Thermal Shutdown）",
+        en: "Once the die temperature decreases below the hysteresis of 20°C, the device reinstates the power up sequence.",
+        breakdown: [
+          "Once ... = 连词：『一旦…（就…）』（比 when 更强调条件满足立即发生）",
+          "decreases below ... = 『降到…以下』（反义：increases above / exceeds）",
+          "reinstates the power up sequence = 『重新执行上电时序』"
+        ],
+        translation: "一旦芯片温度下降到 20°C 的迟滞窗口以下，器件将重新执行上电时序。",
+        pattern: "照葫芦画瓢：Once the voltage returns within the normal range, the flag is cleared automatically."
+      }
+    ],
+
+    patterns: [
+      "The device is a ... converter that supports ... —— 器件分类 + 能力",
+      "When X exceeds / drops below Y, the IC will ... —— 条件触发行为",
+      "... is adjustable from A to B while delivering up to C —— 参数范围 + 伴随能力"
+    ],
+
+    reading: [
+      { q: "What is the input voltage range of the RT8086B?", qCn: "RT8086B 的输入电压范围是多少？", answer: "2.8V to 5.5V.", ref: "原文 P1" },
+      { q: "Why does the internal synchronous switch eliminate the need for an external Schottky diode?", qCn: "为什么内部同步开关能省掉外部肖特基二极管？（用英文答一句）", answer: "Because the internal low on-resistance power switches increase efficiency, so no external Schottky diode is needed.", ref: "P1: internal synchronous low on-resistance power switches increase efficiency..." },
+      { q: "According to 'Over-Current Protection', at what current is the OCP triggered?", qCn: "根据过流保护章节，电流达到多少会触发 OCP？", answer: "4.5A (min.) — the sensed valley inductor current over the current limit threshold.", ref: "P3" },
+      { q: "True or False: When EN is logic-low, the converter keeps running at full power.", qCn: "判断：EN 为低电平时，转换器仍满功率运行。", answer: "False. A logic-low forces the IC into shutdown mode.", ref: "P2 EN pin" },
+      { q: "In your own words, describe what happens when the junction temperature exceeds 140°C.", qCn: "用自己的话说：结温超过 140°C 会发生什么？", answer: "The thermal shutdown forces the device to stop switching; it only restarts once the die falls 20°C below the trip point.", ref: "P3 OTP" }
+    ],
+
+    dialogue: [
+      { speaker: "A", en: "What's the input range on this chip?", cn: "这颗芯片的输入范围是多少？", tip: "input range 重音在 input" },
+      { speaker: "B", en: "It supports 2.8 to 5.5 volts, and the output is adjustable from 0.6 to 3.3.", cn: "支持 2.8 到 5.5 伏，输出在 0.6 到 3.3 伏可调。", tip: "『2.8 to 5.5 volts』中 to 弱读成 /tə/" },
+      { speaker: "A", en: "Mine's dropping out under load. I think the feedback is sagging.", cn: "我这颗一带载就掉压，我觉得反馈在下跌。", tip: "drop out = 掉压/退出；sag = 下垂" },
+      { speaker: "B", en: "Check FB — if VFB drops below 0.2V, the UV comparator trips and shuts the high-side MOSFET off.", cn: "查 FB——如果 VFB 跌到 0.2V 以下，UV 比较器就跳闸，关掉高端 MOSFET。", tip: "drops below 连读 /drɒps bɪˈloʊ/" },
+      { speaker: "A", en: "Could it be thermal? It's pretty hot.", cn: "会不会是过热？挺烫的。", tip: "thermal = 热（的），工程师口语常用" },
+      { speaker: "B", en: "Maybe. The device stops switching above 140°C and only reinstates the sequence once it cools 20 degrees.", cn: "有可能。140°C 以上停止开关，只有冷却 20 度才重新上电。", tip: "140°C 读作 one forty degrees Celsius" },
+      { speaker: "A", en: "Good call. I'll add more copper and recheck the threshold.", cn: "说得对。我加些覆铜，再查一下阈值。", tip: "Good call = 好主意（口语高频）" }
+    ],
+
+    dialogueTipsTitle: "口语替换练习（把参数换成你手上的芯片）",
+    dialogueTemplate: "It supports ____ to ____ volts, and the output is adjustable from ____ to ____. If ____ drops below ____, the chip will ____.",
+
+    retell: {
+      prompt: "合上讲义，用 5 句英文向『同事』介绍 RT8086B，至少用上 4 个本课生词。",
+      hints: "converter / adjustable / threshold / trigger / shuts down / internal",
+      sample: "The RT8086B is a synchronous step-down converter from Richtek. Its output is adjustable from 0.6V to 3.3V and it can deliver up to 3.5A. It has internal switches, so no external diode is needed. If the feedback voltage drops below a threshold, the protection will trigger and the chip shuts down. It also stops switching when it gets too hot."
+    },
+
+    checklist: [
+      "我能用英文说出 5 个以上电源领域生词",
+      "我能看懂 \"When X exceeds Y, the IC will...\" 这类句子",
+      "我能用 from...to... 和 while doing 各造一句",
+      "我能跟读对话框并替换参数复述",
+      "我能用 5 句英文介绍一颗芯片"
+    ]
+  }
+];
+
+</script>
+<script>
+/* ============ 状态 ============ */
+const LS_KEY = "scene_english_workbench_v1";
+/* localStorage 在 file:// 或 iframe 预览里可能抛 SecurityError，做安全降级 */
+let _mem = {};
+function getLS(k){ try { return localStorage.getItem(k); } catch(e){ return _mem[k] || null; } }
+function setLS(k,v){ try { localStorage.setItem(k,v); } catch(e){ _mem[k] = v; } }
+/* 把字符串编码成安全的 JS 单引号字面量，供 onclick="..." 内联属性使用。
+   必须先把 & < > " 转成 HTML 实体，否则会破坏 HTML 属性；再用反斜杠转义 JS 单引号/反斜杠。 */
+function q(s){
+  s = String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/\\/g, "\\\\")
+    .replace(/'/g, "\\'")
+    .replace(/\r/g, "")
+    .replace(/\n/g, "\\n");
+  return "'" + s + "'";
+}
+let state = JSON.parse(getLS(LS_KEY) || "{}");
+function save(){ setLS(LS_KEY, JSON.stringify(state)); }
+state.mastered = state.mastered || {};   // key -> true
+state.answers = state.answers || {};      // key -> true
+state.checks  = state.checks  || {};      // key -> true
+state.rate    = state.rate || 0.9;
+state.hiddenIssues = state.hiddenIssues || {};   // 期号索引 -> true 表示隐藏（数据保留）
+
+let curIssue = 0, curModule = 0;
+// 若记住的当前期被隐藏，回退到第一个可见期
+if(state.hiddenIssues[curIssue]){ const vis = ISSUES.findIndex((_,i)=>!state.hiddenIssues[i]); if(vis>=0) curIssue=vis; }
+
+/* ============ TTS 朗读 ============ */
+state.voiceName = state.voiceName || "";   // 记住用户选的语音名；空=自动
+// 预生成自然语音(edge-tts en-US-AriaNeural)：文本 -> audio/<hash>.mp3
+const AUDIO_MAP = {"convert":"31168275dcaa.mp3","a step-down DC-DC converter":"6dd29d08e1de.mp3","regulate":"15d3db1f0600.mp3","the regulated output voltage is adjustable":"26c36bab0e7d.mp3","deliver":"45a691469b88.mp3","while delivering up to 3.5A of output current":"c65b3fc106f1.mp3","adjust":"3b7770f7743e.mp3","the output voltage is adjustable from 0.6V to 3.3V":"da887f90c9a5.mp3","support":"434990c8a25d.mp3","can support the input voltage range from 2.8V to 5.5V":"93ef416adc6a.mp3","track":"368cc7b17925.mp3","VFB voltage will track the internal ramp voltage":"09b0f09a3d21.mp3","threshold":"f0598264a691.mp3","lower than threshold voltage 0.2V":"57fda2e285df.mp3","enable":"208f156d4a80.mp3","a logic-high enables the converter":"70e1df5e706f.mp3","shut down":"c1ef464daca7.mp3","forces the IC into shutdown mode":"9e488a5d8340.mp3","trigger":"c7d08e09a44d.mp3","the OCP will be triggered":"04f22368f3ab.mp3","exceed":"74af29db4c51.mp3","when the junction temperature exceeds 140°C":"b6461b21043b.mp3","sense":"f5743daa1b0c.mp3","the sensed valley inductor current":"5170c6fa3b9b.mp3","eliminate":"78a830428704.mp3","eliminate the need for an external Schottky diode":"ecb07f3f7c3a.mp3","optimize":"c14f7a753888.mp3","transient response to be optimized over a wide range of loads":"8d6873e32a30.mp3","internal":"d1efad72dc5b.mp3","the internal synchronous low on-resistance power switches":"24b90720f12e.mp3","external":"6a21b6995a06.mp3","via an external resistive divider":"89eadf058a2b.mp3","typical":"0b5e9ab9571b.mp3","The typical soft-start time is 2ms":"b829b7153293.mp3","available":"e4894ca167b0.mp3","The available input voltage range is from 2.8V to 5.5V":"16d611474af4.mp3","compliant":"0fbb03c7ab3a.mp3","RoHS compliant and Halogen Free":"65517fa6a5fb.mp3","hysteresis":"36a9c755c664.mp3","decreases below the hysteresis of 20°C":"9e8feb7cc1ba.mp3","reinstate":"4788c8ba13d6.mp3","the device reinstates the power up sequence":"b020cd73a2b4.mp3","VIN":"e37057717cdf.mp3","Supply voltage for internal control circuit":"dd864d38e9ae.mp3","FB":"30781f1fc2f9.mp3","Feedback input. This pin used to set the output voltage":"fe09a94a6dd1.mp3","EN":"aa85f1840e28.mp3","Enable control input. A logic-high enables the converter":"c0b652a3d3bd.mp3","PGOOD":"81457cf3c957.mp3","Power good indicator, pulled to high when FB is within 10%":"be69b0231ba3.mp3","GND":"eec5ca16eb7a.mp3","Power ground and analog ground":"603f3dbfa565.mp3","ripple":"2a263b152b6d.mp3","output voltage ripple":"a1946dd863a3.mp3","divider":"8d2495ce8108.mp3","an external resistive divider":"aaa4c6f76aad.mp3","The RT8086B is a high efficiency, synchronous step-down DC-DC converter. The available input voltage range is from 2.8V to 5.5V and the regulated output voltage is adjustable from 0.6V to 3.3V while delivering up to 3.5A of output current.":"493956b8c682.mp3","The XXX is a low-power wireless sensor. The supply voltage is from 1.8V to 3.6V, while consuming only 5µA in sleep mode.":"cf1b73c3eadf.mp3","When the load current increases, it causes a drop in the feedback voltage relative to the reference, then the COMP voltage rises to allow higher inductor current to match the load current.":"af258fe26314.mp3","When the temperature rises, it causes an increase in leakage current, then the controller reduces the output to protect the device.":"514674183db8.mp3","Once the die temperature decreases below the hysteresis of 20°C, the device reinstates the power up sequence.":"b50a45751350.mp3","Once the voltage returns within the normal range, the flag is cleared automatically.":"86de4c0aa58f.mp3","The device is a ... converter that supports ... —— 器件分类 + 能力":"ea8bcb8a0d66.mp3","When X exceeds / drops below Y, the IC will ... —— 条件触发行为":"f729161816de.mp3","... is adjustable from A to B while delivering up to C —— 参数范围 + 伴随能力":"07e068b34a74.mp3","What is the input voltage range of the RT8086B?":"77624b355e48.mp3","2.8V to 5.5V.":"be4eb197dd31.mp3","Why does the internal synchronous switch eliminate the need for an external Schottky diode?":"3e4a94d7e4ae.mp3","Because the internal low on-resistance power switches increase efficiency, so no external Schottky diode is needed.":"0446ba33eb39.mp3","According to 'Over-Current Protection', at what current is the OCP triggered?":"7102b0ab54ce.mp3","4.5A (min.) — the sensed valley inductor current over the current limit threshold.":"d936cfc3eb92.mp3","True or False: When EN is logic-low, the converter keeps running at full power.":"a51009d2810a.mp3","False. A logic-low forces the IC into shutdown mode.":"944849fafa6d.mp3","In your own words, describe what happens when the junction temperature exceeds 140°C.":"f0c2bd582f3e.mp3","The thermal shutdown forces the device to stop switching; it only restarts once the die falls 20°C below the trip point.":"84641cdb8ce3.mp3","What's the input range on this chip?":"0ef950e779ea.mp3","It supports 2.8 to 5.5 volts, and the output is adjustable from 0.6 to 3.3.":"9a0e5521dd07.mp3","Mine's dropping out under load. I think the feedback is sagging.":"c2cde1ddf0fe.mp3","Check FB — if VFB drops below 0.2V, the UV comparator trips and shuts the high-side MOSFET off.":"d04b01dbde43.mp3","Could it be thermal? It's pretty hot.":"a5519061a0ec.mp3","Maybe. The device stops switching above 140°C and only reinstates the sequence once it cools 20 degrees.":"cff849df91c7.mp3","Good call. I'll add more copper and recheck the threshold.":"08d30572af15.mp3","What's the input range on this chip? It supports 2.8 to 5.5 volts, and the output is adjustable from 0.6 to 3.3. Mine's dropping out under load. I think the feedback is sagging. Check FB — if VFB drops below 0.2V, the UV comparator trips and shuts the high-side MOSFET off. Could it be thermal? It's pretty hot. Maybe. The device stops switching above 140°C and only reinstates the sequence once it cools 20 degrees. Good call. I'll add more copper and recheck the threshold.":"99c2c095acb6.mp3","The RT8086B is a synchronous step-down converter from Richtek. Its output is adjustable from 0.6V to 3.3V and it can deliver up to 3.5A. It has internal switches, so no external diode is needed. If the feedback voltage drops below a threshold, the protection will trigger and the chip shuts down. It also stops switching when it gets too hot.":"1f2455e8744b.mp3"};
+let voices = [], voice = null;
+// 本地语音优先（不走网络、不会一顿一顿），云端 Google 排最后
+const VOICE_PREFER = ["Microsoft Aria","Microsoft Jenny","Microsoft Zira","Samantha","Google US English"];
+function loadVoices(){
+  voices = speechSynthesis.getVoices().filter(v => /en/i.test(v.lang));
+  // 用户手动选过的语音优先复用
+  if(state.voiceName){ const v = voices.find(x=>x.name===state.voiceName); if(v){ voice=v; fillVoiceSel(); return; } }
+  for(const p of VOICE_PREFER){ const v = voices.find(x=>x.name.includes(p)); if(v){voice=v;break;} }
+  if(!voice) voice = voices[0] || null;
+  fillVoiceSel();
+}
+function isCloudVoice(v){ return v && /google|online|network|cloud/i.test(v.name) && v.localService===false; }
+function fillVoiceSel(){
+  const sel = document.getElementById("voiceSel");
+  if(!sel || !voices.length) return;
+  // 把非首选/云端语音也列出来，末尾标注，方便对照
+  sel.innerHTML = voices.map(v=>{
+    const tag = isCloudVoice(v) ? "（云端·可能卡）" : (v.localService ? "（本地）" : "");
+    return `<option value="${v.name.replace(/"/g,'&quot;')}">${v.name}${tag}</option>`;
+  }).join("");
+  if(voice) sel.value = voice.name;
+}
+if("speechSynthesis" in window){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+let _audio = null;
+function clearSpeaking(){ document.querySelectorAll(".speaking").forEach(el=>el.classList.remove("speaking")); }
+function speak(text, btn){
+  clearSpeaking();
+  // 优先播放预生成的自然语音 mp3
+  const fn = AUDIO_MAP[text];
+  if(fn){
+    if(_audio){ _audio.pause(); _audio.onend=_audio.onerror=null; }
+    _audio = new Audio("audio/" + fn);
+    _audio.playbackRate = state.rate;
+    if(btn) btn.classList.add("speaking");
+    _audio.onend = _audio.onerror = () => { if(btn) btn.classList.remove("speaking"); };
+    _audio.play().catch(()=>{ if(btn) btn.classList.remove("speaking");
+      toast("音频播放失败，请确认 audio 文件夹与 index.html 在一起"); });
+    return;
+  }
+  // 回退：无预生成音频时用浏览器 TTS
+  if(!("speechSynthesis" in window)){ toast("当前浏览器不支持朗读，请用 Edge 或 Chrome"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; u.rate = state.rate;
+  if(voice) u.voice = voice;
+  if(btn) btn.classList.add("speaking");
+  u.onend = u.onerror = () => { if(btn) btn.classList.remove("speaking"); };
+  setTimeout(()=>speechSynthesis.speak(u), 60);
+}
+function speakAll(text){ speak(text, null); }
+function stopSpeak(){ if(_audio){ _audio.pause(); _audio.currentTime=0; } if("speechSynthesis" in window) speechSynthesis.cancel(); clearSpeaking(); }
+
+/* ============ 侧栏 ============ */
+const MODULES = ["概览","生词表","长难句","阅读理解","口语实战","复述与自测"];
+function renderNav(){
+  const nav = document.getElementById("nav");
+  let h = `<div class="nav-label">课程期数</div>`;
+  ISSUES.forEach((iss,i)=>{
+    if(state.hiddenIssues[i]) return;
+    h += `<div class="issue-item ${i===curIssue?'active':''}" onclick="selectIssue(${i})">
+      <div class="t">${iss.title}</div><div class="s">${iss.subtitle}</div></div>`;
+  });
+  h += `<div class="nav-label">学习模块</div><div class="mod-list">`;
+  MODULES.forEach((m,i)=>{
+    h += `<div class="mod-item ${i===curModule?'active':''}" onclick="selectModule(${i})">${i+1}. ${m}</div>`;
+  });
+  h += `</div>`;
+  h += `<div class="nav-label">平台工具</div><div class="mod-list">
+    <div class="mod-item" onclick="openPlatform()" style="color:var(--accent2);font-weight:600">🌐 全局词库 / 平台</div>
+  </div>`;
+  nav.innerHTML = h;
+}
+function selectIssue(i){ curIssue=i; curModule=0; stopSpeak(); render(); }
+function selectModule(i){ curModule=i; stopSpeak(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+
+/* ============ 平台：跨期总词库 ============ */
+// 遍历所有期，按 word 小写去重；同名词合并来源期。返回数组（按首次出现顺序）。
+function buildMasterLexicon(){
+  const map = new Map();
+  ISSUES.forEach((iss, idx)=>{
+    (iss.vocabGroups||[]).forEach(g=>(g.words||[]).forEach(w=>{
+      const k = w.word.toLowerCase();
+      if(map.has(k)){
+        const e = map.get(k);
+        if(e.src.indexOf(idx) === -1) e.src.push(idx);
+      }else{
+        map.set(k, { key:k, word:w.word, ipa:w.ipa, pos:w.pos, cn:w.cn,
+          en:w.en, exCn:w.exCn, src:[idx] });
+      }
+    }));
+  });
+  return [...map.values()];
+}
+let platView = 'lex';          // lex | quiz | stats | manage
+let lexFilter = { text:'', pos:'', src:'', mastered:'' };
+let quizState = null;
+
+function srcLabel(entry){
+  return entry.src.map(i=>ISSUES[i] ? ISSUES[i].title : ('第'+(i+1)+'期')).join(' / ');
+}
+function filteredLexicon(){
+  const all = buildMasterLexicon();
+  const f = lexFilter;
+  return all.filter(e=>{
+    if(f.text){
+      const t = f.text.toLowerCase();
+      if(e.word.toLowerCase().indexOf(t)===-1 && e.cn.indexOf(f.text)===-1) return false;
+    }
+    if(f.pos && e.pos !== f.pos) return false;
+    if(f.src !== '' && e.src.indexOf(Number(f.src))===-1) return false;
+    if(f.mastered === 'yes' && !state.mastered[e.key]) return false;
+    if(f.mastered === 'no' && state.mastered[e.key]) return false;
+    return true;
+  });
+}
+function setLexFilter(k,val){ lexFilter[k]=val; renderPlatformBody(); }
+
+function viewLexicon(){
+  const all = buildMasterLexicon();
+  const posSet = [...new Set(all.map(e=>e.pos).filter(Boolean))];
+  const list = filteredLexicon();
+  let h = sectionHead("◎","全局词库","所有期词汇自动汇总，同名只显示一条并标注来源。点 ✓ 加入「重点词」。")+`
+    <div class="filters">
+      <input type="text" id="lexSearch" placeholder="🔍 搜单词或中文…" value="${lexFilter.text.replace(/"/g,'&quot;')}"
+        oninput="setLexFilter('text',this.value)">
+      <select onchange="setLexFilter('pos',this.value)">
+        <option value="">全部词性</option>
+        ${posSet.map(p=>`<option value="${p}" ${lexFilter.pos===p?'selected':''}>${p}</option>`).join('')}
+      </select>
+      <select onchange="setLexFilter('src',this.value)">
+        <option value="">全部期数</option>
+        ${ISSUES.map((iss,i)=>`<option value="${i}" ${lexFilter.src===String(i)?'selected':''}>${iss.title}</option>`).join('')}
+      </select>
+      <select onchange="setLexFilter('mastered',this.value)">
+        <option value="">全部状态</option>
+        <option value="yes" ${lexFilter.mastered==='yes'?'selected':''}>已重点</option>
+        <option value="no" ${lexFilter.mastered==='no'?'selected':''}>未重点</option>
+      </select>
+      <span class="cnt">显示 ${list.length} / ${all.length} 词</span>
+    </div>
+    <div style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-mini pri" onclick="exportCSV()">⬇ 导出 CSV</button>
+      <button class="btn-mini" onclick="exportMD()">⬇ 导出 Markdown</button>
+    </div>
+  `;
+  if(!list.length){ h += `<div class="card" style="color:var(--muted)">没有符合条件的词。</div>`; }
+  list.forEach(e=>{
+    const marked = !!state.mastered[e.key];
+    h += `<div class="card word-row">
+      <div class="word-main">
+        <div class="word-head"><span class="word">${e.word}</span><span class="ipa">${e.ipa}</span><span class="pos">${e.pos}</span></div>
+        <div class="cn">${e.cn}</div>
+        <div class="ex"><div class="en-line"><span class="en-txt">${e.en}</span>
+          <button class="mini-speak" title="朗读例句" onclick="speak(${q(e.en)},this)">🔊</button></div>
+          <div class="ex-cn">${e.exCn}</div></div>
+        <div style="margin-top:6px"><span class="src-tag">来自：${srcLabel(e)}</span></div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" title="朗读单词" onclick="speak(${q(e.word)},this)">🔊</button>
+        <button class="icon-btn ${marked?'mastered':''}" title="${marked?'取消重点':'加入重点词'}"
+          onclick="toggleMastered(${q(e.key)},${q(e.word)},${q(e.cn)},this)">✓</button>
+      </div>
+    </div>`;
+  });
+  return h+"</div>";
+}
+
+function viewStats(){
+  const all = buildMasterLexicon();
+  const marked = all.filter(e=>state.mastered[e.key]).length;
+  const pct = all.length ? Math.round(marked/all.length*100) : 0;
+  let h = sectionHead("◎","学习进度","总词库与掌握情况一目了然。")+`
+    <div class="stat-grid">
+      <div class="stat-box"><div class="n">${ISSUES.length}</div><div class="l">课程期数</div></div>
+      <div class="stat-box"><div class="n">${all.length}</div><div class="l">总词数（去重后）</div></div>
+      <div class="stat-box"><div class="n">${marked}</div><div class="l">已标重点</div></div>
+      <div class="stat-box"><div class="n">${pct}%</div><div class="l">重点占比
+        <div class="bar"><i style="width:${pct}%"></i></div></div></div>
+    </div>
+    <div class="card"><div class="group-title">各期词数 / 掌握率</div>`;
+  ISSUES.forEach((iss,i)=>{
+    const uniq = new Set((iss.vocabGroups||[]).flatMap(g=>(g.words||[]).map(w=>w.word.toLowerCase()))).size;
+    const m = (iss.vocabGroups||[]).flatMap(g=>(g.words||[])).filter(w=>state.mastered[w.word.toLowerCase()]).length;
+    const p = uniq ? Math.round(m/uniq*100) : 0;
+    h += `<div style="padding:10px 0;border-bottom:1px solid var(--line)">
+      <div style="display:flex;justify-content:space-between">
+        <span>${iss.title}</span><span style="color:var(--muted);font-size:12px">${uniq} 词 · 重点 ${m} (${p}%)</span></div>
+      <div class="bar"><i style="width:${p}%"></i></div></div>`;
+  });
+  return h+"</div></div>";
+}
+
+function viewQuiz(){
+  const all = buildMasterLexicon();
+  let h = sectionHead("◎","复习自测","从总词库抽词，看中文选英文；结果自动回写重点标记。")+`
+    <div class="card">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <label style="font-size:13px;color:var(--muted)">题量
+          <select id="quizCount" style="background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 8px">
+            <option>5</option><option selected>10</option><option>20</option></select></label>
+        <label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="quizOnlyMarked"> 只测重点词</label>
+        <button class="btn-mini pri" onclick="startQuiz()">开始自测</button>
+      </div>
+    </div>`;
+  if(!quizState){
+    return h+`<div class="card" style="color:var(--muted)">点「开始自测」生成题目。</div></div>`;
+  }
+  const qz = quizState, cur = qz.items[qz.i];
+  if(!cur){
+    const pct = Math.round(qz.score/qz.items.length*100);
+    return h+`<div class="card"><div class="quiz-score">✅ 完成！答对 ${qz.score}/${qz.items.length}（${pct}%）
+      <button class="btn-mini" onclick="quizState=null;renderPlatformBody()">再来一轮</button></div></div></div>`;
+  }
+  h += `<div class="card"><div class="quiz-score">第 ${qz.i+1} / ${qz.items.length} 题 · 已答对 ${qz.score}</div>
+    <div style="font-size:13px;color:var(--muted)">这个中文意思对应的英文单词是？</div>
+    <div class="quiz-q">${cur.e.cn}</div>`;
+  cur.opts.forEach((o,i)=>{
+    let cls='quiz-opt';
+    if(cur.answered){ if(o===cur.e.word) cls+=' right'; else if(o===cur.picked) cls+=' wrong'; }
+    h += `<button class="${cls}" onclick="answerQuiz(${i})">${String.fromCharCode(65+i)}. ${o}</button>`;
+  });
+  if(cur.answered){
+    h += `<div style="margin-top:8px;font-size:13px;color:var(--muted)">
+      ${cur.correct?'✅ 正确':'❌ 正确答案：'+cur.e.word}
+      <button class="mini-speak" onclick="speak(${q(cur.e.word)},this)">🔊</button>
+      <button class="btn-mini" style="margin-left:8px" onclick="nextQuiz()">下一题 →</button></div>`;
+  }
+  return h+"</div></div>";
+}
+
+function startQuiz(){
+  let pool = buildMasterLexicon();
+  if(document.getElementById('quizOnlyMarked').checked) pool = pool.filter(e=>state.mastered[e.key]);
+  if(pool.length < 4){ toast('词库不足 4 词，无法出题'); return; }
+  const n = Math.min(Number(document.getElementById('quizCount').value), pool.length);
+  const shuffled = pool.slice().sort(()=>Math.random()-0.5);
+  const items = shuffled.slice(0,n).map(e=>{
+    const distract = pool.filter(x=>x.key!==e.key).sort(()=>Math.random()-0.5).slice(0,3).map(x=>x.word);
+    const opts = [e.word,...distract].sort(()=>Math.random()-0.5);
+    return { e, opts, picked:null, answered:false, correct:false };
+  });
+  quizState = { items, i:0, score:0 };
+  renderPlatformBody();
+}
+function answerQuiz(i){
+  const cur = quizState.items[quizState.i];
+  if(cur.answered) return;
+  cur.picked = cur.opts[i]; cur.answered = true;
+  cur.correct = (cur.picked === cur.e.word);
+  if(cur.correct){
+    quizState.score++;
+    if(!state.mastered[cur.e.key]) state.mastered[cur.e.key] = {word:cur.e.word,cn:cur.e.cn};
+    save(); updateCounts();
+  }
+  renderPlatformBody();
+}
+function nextQuiz(){ quizState.i++; renderPlatformBody(); }
+
+function viewManage(){
+  let h = sectionHead("◎","期数管理","隐藏某期可让侧栏更清爽，数据不会删除，随时可恢复。")+`<div class="card">`;
+  ISSUES.forEach((iss,i)=>{
+    const on = !state.hiddenIssues[i];
+    h += `<div class="issue-manage-row">
+      <div class="im-t"><div class="t">${iss.title}</div><div class="s">${iss.subtitle}</div></div>
+      <button class="switch ${on?'on':''}" title="${on?'点击隐藏':'点击显示'}" onclick="toggleIssueHidden(${i})"></button>
+    </div>`;
+  });
+  h += `<div style="padding:14px 0;font-size:12px;color:var(--muted)">共 ${ISSUES.length} 期，隐藏 ${Object.keys(state.hiddenIssues).length} 期。</div></div></div>`;
+  return h;
+}
+function toggleIssueHidden(i){
+  if(state.hiddenIssues[i]) delete state.hiddenIssues[i]; else state.hiddenIssues[i]=true;
+  save(); renderPlatformBody(); renderNav();
+  toast(state.hiddenIssues[i]?'已隐藏该期（数据保留）':'已恢复显示');
+}
+
+function exportCSV(){
+  const all = buildMasterLexicon();
+  const esc = x => '"' + String(x).replace(/"/g,'""') + '"';
+  const rows = [['word','ipa','pos','cn','en','exCn','sources','mastered']];
+  all.forEach(e=>rows.push([e.word,e.ipa,e.pos,e.cn,e.en,e.exCn,srcLabel(e),state.mastered[e.key]?'yes':'no']));
+  downloadFile(rows.map(r=>r.map(esc).join(',')).join('\r\n'), '场景英语-总词库.csv', 'text/csv;charset=utf-8');
+  toast('已导出 CSV（'+all.length+' 词）');
+}
+function exportMD(){
+  const all = buildMasterLexicon();
+  let lines = ['# 场景英语总词库','', `共 ${all.length} 词（跨期去重）`,''];
+  all.forEach(e=>{
+    lines.push(`## ${e.word}  /${e.ipa}/  ${e.pos}  ${state.mastered[e.key]?'✅':''}`);
+    lines.push(`- ${e.cn}`);
+    lines.push(`- 例句：${e.en}`);
+    lines.push(`- ${e.exCn}`);
+    lines.push(`- 来源：${srcLabel(e)}`);
+    lines.push('');
+  });
+  downloadFile(lines.join('\n'), '场景英语-总词库.md', 'text/markdown;charset=utf-8');
+  toast('已导出 Markdown（'+all.length+' 词）');
+}
+function downloadFile(content, name, type){
+  const blob = new Blob([content], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+
+/* 覆盖层（平台全屏浮层） */
+function openPlatform(){ platView='lex'; renderPlatformBody(); document.getElementById('platform').classList.add('open'); stopSpeak(); }
+function closePlatform(){ document.getElementById('platform').classList.remove('open'); stopSpeak(); }
+function switchPlat(v){ platView=v; renderPlatformBody(); }
+function renderPlatformBody(){
+  const tabbar = document.getElementById('platTabs');
+  const defs = [['lex','📚 全局词库'],['quiz','✏️ 复习自测'],['stats','📊 进度统计'],['manage','⚙️ 期数管理']];
+  tabbar.innerHTML = defs.map(([k,l])=>`<button class="${platView===k?'active':''}" onclick="switchPlat('${k}')">${l}</button>`).join('');
+  const body = document.getElementById('platBody');
+  const views = {lex:viewLexicon, quiz:viewQuiz, stats:viewStats, manage:viewManage};
+  body.innerHTML = views[platView]();
+}
+
+/* ============ 渲染 ============ */
+function render(){
+  const iss = ISSUES[curIssue];
+  document.getElementById("topTitle").textContent = iss.title + " · " + MODULES[curModule];
+  document.getElementById("topSrc").textContent = iss.source;
+  renderNav();
+  const c = document.getElementById("content");
+  const views = [viewOverview,viewVocab,viewSentences,viewReading,viewDialogue,viewRetell];
+  c.innerHTML = views[curModule](iss);
+  updateCounts();
+}
+
+function sectionHead(num,title,desc){
+  return `<div class="section"><h3><span class="num">${num}</span>${title}</h3>
+    ${desc?`<p class="desc">${desc}</p>`:''}`;
+}
+
+function viewOverview(iss){
+  return sectionHead("◎","本课概览","")+`
+    <div class="hero">
+      <span class="scene">${iss.scene}</span>
+      <h3>${iss.title} · ${iss.subtitle}</h3>
+      <p>📄 素材：${iss.source}</p>
+      <div class="goal"><b>学习目标：</b>${iss.goal}</div>
+    </div>
+    <div class="card">
+      <div class="group-title">为什么用这类材料学英语？</div>
+      <p style="margin:6px 0">数据手册是「受控自然语言」：句子短、结构固定、重复率高，但每个词都精确有用。它同时覆盖四种能力：</p>
+      <div class="breakdown">
+        <li>📖 阅读：标题、特性列表、引脚描述、工作原理段落</li>
+        <li>🔤 词汇：一组跨所有芯片通用的高频词（regulate, threshold, enable…）</li>
+        <li>🗣 口语：工程师真实对话 "What's the input range?" / "It shuts down at 140°C."</li>
+        <li>✍️ 写作：把参数写成句子 "The device supports a 2.8V to 5.5V input."</li>
+      </div>
+      <p style="color:var(--muted);font-size:13px">学完这一份，TI / ADI / ST 的手册你能读懂 80%——因为骨架是同一套。</p>
+    </div>
+    <div class="card">
+      <div class="group-title">怎么使用这个工作台</div>
+      <div class="breakdown">
+        <li>点每个词 / 句 / 对话旁的 🔊 就能听预生成的真人语音，右上角可调语速</li>
+        <li>点左侧「🌐 全局词库 / 平台」进入大平台：所有期词汇自动汇总、跨期去重，还能搜索筛选、复习自测、看统计、导出词表</li>
+        <li>词库里点 ✓ 把词加入「重点词」（左下角可查看），跨期累计、按词去重</li>
+        <li>阅读题点「显示答案」自检；口语对话建议先跟读再脱稿替换参数</li>
+        <li>所有进度自动保存在本机，关掉再开还在</li>
+      </div>
+    </div>
+  `+"</div>";
+}
+
+function wordCard(w){
+  const key = w.word.toLowerCase();
+  const mastered = !!state.mastered[key];
+  return `<div class="card word-row">
+    <div class="word-main">
+      <div class="word-head">
+        <span class="word">${w.word}</span>
+        <span class="ipa">${w.ipa}</span>
+        <span class="pos">${w.pos}</span>
+      </div>
+      <div class="cn">${w.cn}</div>
+      <div class="ex">
+        <div class="en-line">
+          <span class="en-txt">${w.en}</span>
+          <button class="mini-speak" title="朗读例句" onclick="speak(${q(w.en)},this)">🔊</button>
+        </div>
+        <div class="ex-cn">${w.exCn}</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn" title="朗读单词" onclick="speak(${q(w.word)},this)">🔊</button>
+      <button class="icon-btn ${mastered?'mastered':''}" title="${mastered?'取消掌握':'标记已掌握'}"
+        onclick="toggleMastered(${q(w.word.toLowerCase())},${q(w.word)},${q(w.cn)},this)">✓</button>
+    </div>
+  </div>`;
+}
+function viewVocab(iss){
+  let h = sectionHead("①","场景生词表","每个词都带手册原句 / 原短语当证据，不是孤立的单词表。");
+  iss.vocabGroups.forEach(g=>{
+    h += `<div class="group-title">${g.group}</div>`;
+    g.words.forEach(w=> h += wordCard(w));
+  });
+  h += `<div class="card"><div class="pattern-box"><b>📌 词汇规律：</b>${iss.affixNote}</div></div>`;
+  return h+"</div>";
+}
+
+function viewSentences(iss){
+  let h = sectionHead("②","长难句精读","datasheet 句子看着长，其实都是「主谓宾 + 修饰」的固定套路。拆开就懂。");
+  iss.sentences.forEach((s,i)=>{
+    const bd = s.breakdown.map(x=>`<li>${x}</li>`).join("");
+    h += `<div class="card">
+      <div class="group-title">${s.title}</div>
+      <div class="sent-en">${s.en}</div>
+      <div style="margin-bottom:8px">
+        <button class="mini-speak" onclick="speak(${q(s.en)},this)">🔊 朗读整句</button>
+      </div>
+      <b style="font-size:13px;color:var(--muted)">结构拆解</b>
+      <ul class="breakdown">${bd}</ul>
+      <div class="trans"><b>译文：</b>${s.translation}</div>
+      <div class="pattern-box"><b>✍️ ${s.pattern}</b>
+        <button class="mini-speak" style="margin-left:8px" onclick="speak(${q(s.pattern.replace(/^[^：]*：/,''))},this)">🔊</button>
+      </div>
+    </div>`;
+  });
+  h += `<div class="card"><div class="group-title">三条 datasheet 万能句型（背下来，通用所有芯片）</div>
+    <div class="chips">${iss.patterns.map(p=>`<div class="chip" onclick="speak(${q(p)},this)">🔊 ${p}</div>`).join("")}</div>
+  </div>`;
+  return h+"</div>";
+}
+
+function viewReading(iss){
+  let h = sectionHead("③","阅读理解","先不看答案自己答，再展开对照原文检查。");
+  iss.reading.forEach((r,i)=>{
+    const key = curIssue+"_q"+i, open = !!state.answers[key];
+    h += `<div class="card">
+      <div class="quiz-q">Q${i+1}. ${r.q}
+        <button class="mini-speak" onclick="speak(${q(r.q)},this)">🔊</button></div>
+      <div class="quiz-cn">${r.qCn}</div>
+      <div class="quiz-btns">
+        <button class="chip" onclick="toggleAnswer('${key}',this)">${open?'隐藏答案':'显示答案'}</button>
+      </div>
+      <div class="quiz-ans ${open?'open':''}" id="ans-${key}">
+        ✅ ${r.answer}<div class="ref">依据：${r.ref}</div>
+        <button class="mini-speak" onclick="speak(${q(r.answer)},this)">🔊 朗读答案</button>
+      </div>
+    </div>`;
+  });
+  return h+"</div>";
+}
+
+function viewDialogue(iss){
+  let h = sectionHead("④","口语实战","场景：两位工程师在 debug 一块板子。先跟读，再脱稿替换参数演练。");
+  h += `<div class="card">`;
+  iss.dialogue.forEach(l=>{
+    h += `<div class="dlg-line">
+      <div class="spk ${l.speaker}">${l.speaker}</div>
+      <div class="dlg-body">
+        <div class="dlg-en">${l.en}
+          <button class="mini-speak" title="朗读这句" onclick="speak(${q(l.en)},this)">▶</button></div>
+        <div class="dlg-cn">${l.cn}</div>
+        <div class="dlg-tip">💡 ${l.tip}</div>
+      </div>
+    </div>`;
+  });
+  h += `</div><div class="card">
+    <div style="margin-bottom:10px">
+      <button class="chip" onclick="speakAll(${q(iss.dialogue.map(l=>l.en).join(' '))})">🔊 连续播放整段对话</button>
+      <button class="chip" onclick="stopSpeak()">⏹ 停止</button>
+    </div>
+    <div class="group-title">${iss.dialogueTipsTitle}</div>
+    <div class="pattern-box">${iss.dialogueTemplate}</div>
+  </div>`;
+  return h+"</div>";
+}
+
+function viewRetell(iss){
+  let h = sectionHead("⑤","复述与自测","合上内容，用自己的话输出——这是把「看懂」变「会说」的关键一步。");
+  h += `<div class="card">
+    <div class="group-title">Output Challenge</div>
+    <p>${iss.retell.prompt}</p>
+    <p style="color:var(--muted);font-size:13px">提示词：${iss.retell.hints}</p>
+    <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--accent)">👉 看参考范例</summary>
+      <div class="trans" style="margin-top:10px">${iss.retell.sample}
+        <button class="mini-speak" onclick="speak(${q(iss.retell.sample)},this)">🔊 朗读范例</button></div>
+    </details>
+  </div>`;
+  h += `<div class="card"><div class="group-title">本课自查清单</div>`;
+  iss.checklist.forEach((c,i)=>{
+    const key = curIssue+"_c"+i, done=!!state.checks[key];
+    h += `<label class="check-item ${done?'done':''}" id="chk-${key}">
+      <input type="checkbox" ${done?'checked':''} onchange="toggleCheck('${key}',this.checked)">
+      <span>${c}</span></label>`;
+  });
+  h += `</div><div style="text-align:center;color:var(--muted);font-size:12px;margin-top:20px">
+    场景变，方法论不变 —— 下一期可以是任意英文文章 / 邮件 / 新闻 / 另一份 datasheet</div>`;
+  return h+"</div>";
+}
+
+/* ============ 交互 ============ */
+function toggleMastered(key,word,cn,btn){
+  if(state.mastered[key]) delete state.mastered[key];
+  else state.mastered[key] = {word,cn};
+  save();
+  btn.classList.toggle("mastered");
+  btn.title = state.mastered[key] ? "取消掌握" : "标记已掌握";
+  updateCounts(); renderNotebook();
+  toast(state.mastered[key] ? "已加入生词本 ✓" : "已从生词本移除");
+}
+function toggleAnswer(key,btn){
+  if(state.answers[key]) delete state.answers[key]; else state.answers[key]=true;
+  save();
+  const el = document.getElementById("ans-"+key);
+  const open = !!state.answers[key];
+  el.classList.toggle("open",open);
+  btn.textContent = open ? "隐藏答案" : "显示答案";
+}
+function toggleCheck(key,val){ if(val) state.checks[key]=true; else delete state.checks[key]; save();
+  document.getElementById("chk-"+key).classList.toggle("done",val); }
+function updateCounts(){
+  const n = Object.keys(state.mastered).length;
+  document.getElementById("nbCount").textContent = n;
+  document.getElementById("fabCount").textContent = n;
+}
+function renderNotebook(){
+  const body = document.getElementById("nbBody");
+  const keys = Object.keys(state.mastered);
+  if(!keys.length){ body.innerHTML = `<div class="nb-empty">还没有生词。<br>去生词表点 ✓ 把词收进来吧。</div>`; return; }
+  body.innerHTML = keys.map(k=>{
+    const w = state.mastered[k];
+    return `<div class="nb-word">
+      <div class="w"><div class="w-en">${w.word}</div><div class="w-cn">${w.cn}</div></div>
+      <button class="mini-speak" onclick="speak(${q(w.word)},this)">🔊</button>
+      <button class="close-x" style="font-size:16px" title="移除"
+        onclick="toggleMastered(${q(k)},${q(w.word)},${q(w.cn)},this)">×</button>
+    </div>`;
+  }).join("");
+}
+function openDrawer(){ renderNotebook(); document.getElementById("drawer").classList.add("open"); }
+function closeDrawer(){ document.getElementById("drawer").classList.remove("open"); stopSpeak(); }
+let toastTimer;
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),1800); }
+
+/* 语速控制 */
+const rateEl=document.getElementById("rate"), rateVal=document.getElementById("rateVal");
+rateEl.value=state.rate; rateVal.textContent=Number(state.rate).toFixed(2).replace(/0$/,'')+"x";
+rateEl.addEventListener("input",()=>{ state.rate=parseFloat(rateEl.value);
+  rateVal.textContent=state.rate.toFixed(2).replace(/0$/,'')+"x"; if(_audio) _audio.playbackRate=state.rate; save(); });
+
+/* 语音切换 */
+const voiceSel=document.getElementById("voiceSel");
+if(voiceSel){
+  voiceSel.addEventListener("change",()=>{
+    const v=voices.find(x=>x.name===voiceSel.value);
+    if(v){ voice=v; state.voiceName=v.name; save(); stopSpeak(); toast("已切换语音："+v.name); }
+  });
+}
+
+render();
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(e){ console.log('SW register failed', e); });
+  });
+}
+</script>
+</body>
+</html>
