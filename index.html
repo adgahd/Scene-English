@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#f4f7fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="场景英语">
@@ -13,81 +13,70 @@
 <title>场景英语工作台</title>
 <style>
   :root{
-    --bg:#0b1020; --bg2:#111a30; --panel:#151f36; --panel2:#1d2a45; --line:#2b3a5c;
-    --txt:#eef3fb; --muted:#9fb0cc; --accent:#3ee0c0; --accent2:#f5c469;
-    --speak:#5b9cff; --done:#34c98a; --danger:#ff7a8a;
-    --shadow:0 10px 34px rgba(0,0,0,.4); --shadow-sm:0 4px 14px rgba(0,0,0,.25);
-    --grad:linear-gradient(135deg,#3ee0c0,#3aa9ff);
+    --bg:#f4f7fb; --bg2:#eef3fa; --panel:#ffffff; --panel2:#f3f7fd;
+    --line:#dbe4f0; --txt:#1f2b3d; --muted:#6b7b93;
+    --accent:#0d9b8a; --accent2:#c77700; --speak:#2563eb; --done:#0f9b6c;
+    --danger:#e0485f; --gold:#c77700;
+    --grad:linear-gradient(135deg,#17b8a6,#3b82f6);
+    --shadow:0 10px 30px rgba(30,64,110,.08);
+    --shadow-sm:0 2px 10px rgba(30,64,110,.06);
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
   body{margin:0;color:var(--txt);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    line-height:1.7;font-size:15px;
-    background:
-      radial-gradient(1100px 600px at 12% -8%,rgba(62,224,192,.12),transparent 60%),
-      radial-gradient(900px 520px at 92% 4%,rgba(90,130,255,.16),transparent 62%),
-      linear-gradient(160deg,var(--bg),var(--bg2) 60%,var(--bg));
-    background-attachment:fixed}
-  ::selection{background:rgba(62,224,192,.3);color:#fff}
-  ::-webkit-scrollbar{width:10px;height:10px}
-  ::-webkit-scrollbar-track{background:transparent}
-  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
-  ::-webkit-scrollbar-thumb:hover{background:#3d5178;background-clip:padding-box}
-  a{color:var(--accent)}
+    font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.6;font-size:15px;
+    background:radial-gradient(circle at 12% -10%,#e2f7f3 0,transparent 38%),
+               radial-gradient(circle at 92% 4%,#e8efff 0,transparent 40%),
+               linear-gradient(160deg,var(--bg),var(--bg2) 60%,var(--bg))}
+  a{color:var(--speak)}
   .app{display:flex;min-height:100vh}
 
-  /* ---------- Sidebar ---------- */
-  aside{width:252px;flex:none;
-    background:linear-gradient(180deg,rgba(21,31,54,.96),rgba(11,16,32,.96));
-    border-right:1px solid var(--line);
-    display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
-    box-shadow:6px 0 30px rgba(0,0,0,.25)}
-  .brand{padding:24px 20px 18px;border-bottom:1px solid var(--line)}
-  .brand h1{margin:0;font-size:20px;letter-spacing:.3px;font-weight:800;line-height:1.3}
-  .brand h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .brand p{margin:7px 0 0;font-size:12px;color:var(--muted)}
+  /* ---------- Sidebar（精简：只保留学习模块 + 平台入口） ---------- */
+  aside{width:230px;flex:none;background:rgba(255,255,255,.92);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;position:sticky;top:0;height:100vh;backdrop-filter:blur(10px)}
+  .brand{padding:22px 20px 16px;border-bottom:1px solid var(--line)}
+  .brand h1{margin:0;font-size:19px;letter-spacing:.5px;color:var(--txt)}
+  .brand h1 span{color:var(--accent)}
+  .brand p{margin:4px 0 0;font-size:12px;color:var(--muted)}
   .nav{padding:12px;overflow-y:auto;flex:1}
   .nav-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;
     padding:12px 8px 6px}
-  .issue-item{padding:11px 13px;border-radius:11px;cursor:pointer;margin-bottom:6px;
-    border:1px solid transparent;transition:all .18s ease;position:relative}
-  .issue-item:hover{background:var(--panel2);transform:translateX(2px)}
-  .issue-item.active{background:linear-gradient(135deg,rgba(62,224,192,.16),rgba(58,169,255,.1));
-    border-color:rgba(62,224,192,.5);box-shadow:var(--shadow-sm)}
-  .issue-item.active::before{content:'';position:absolute;left:0;top:14%;bottom:14%;width:3px;
-    border-radius:3px;background:var(--grad)}
-  .issue-item .t{font-weight:600;font-size:14px}
-  .issue-item .s{font-size:12px;color:var(--muted);margin-top:2px}
-  .mod-list{display:flex;flex-direction:column;gap:2px}
-  .mod-item{padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13.5px;color:var(--muted);
-    transition:all .15s ease}
-  .mod-item:hover{background:var(--panel2);color:var(--txt);transform:translateX(2px)}
-  .mod-item.active{background:rgba(62,224,192,.12);color:var(--accent);font-weight:600}
+  .mod-list{display:flex;flex-direction:column;gap:3px}
+  .mod-item{padding:10px 13px;border-radius:10px;cursor:pointer;font-size:13.5px;color:var(--muted);
+    transition:background .15s,color .15s}
+  .mod-item:hover{background:var(--panel2);color:var(--txt)}
+  .mod-item.active{background:#e3f6f2;color:var(--accent);font-weight:700;
+    box-shadow:inset 3px 0 0 var(--accent)}
   .side-foot{padding:14px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 
   /* ---------- Main ---------- */
   main{flex:1;min-width:0;padding:0 0 80px}
-  .topbar{position:sticky;top:0;z-index:20;background:rgba(11,16,32,.82);
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);
     backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);
     border-bottom:1px solid var(--line);
-    padding:14px 32px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-  .topbar h2{margin:0;font-size:18px;font-weight:700}
-  .topbar .src{font-size:12px;color:var(--muted);flex:1;min-width:180px}
-  .rate-ctrl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
-  .rate-ctrl input{width:110px;accent-color:var(--accent)}
+    padding:13px 32px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .topbar h2{margin:0;font-size:17px;font-weight:700}
+  .topbar .src{font-size:12px;color:var(--muted);flex:1;min-width:140px}
+  .rate-ctrl{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap}
+  .rate-ctrl input{width:96px;accent-color:var(--accent)}
   .rate-val{width:32px;text-align:right;color:var(--txt);font-variant-numeric:tabular-nums}
+  /* 合并后的期数选择器（下拉，点选切换，不再并列铺开） */
+  .issue-pick{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap}
+  .issue-pick select{appearance:none;-webkit-appearance:none;
+    background:#eaf7f4 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%230d9b8a' stroke-width='1.6' fill='none'/></svg>") no-repeat right 9px center;
+    border:1px solid #bfe4dd;color:var(--accent);font-weight:700;font-size:13px;
+    padding:7px 30px 7px 12px;border-radius:10px;cursor:pointer;max-width:240px}
+  .issue-pick select:hover{border-color:var(--accent)}
+  .issue-pick select:focus{outline:2px solid rgba(13,155,138,.25);border-color:var(--accent)}
 
-  .content{max-width:900px;margin:0 auto;padding:28px 32px}
+  .content{max-width:920px;margin:0 auto;padding:28px 32px}
   .hero{position:relative;overflow:hidden;
-    background:linear-gradient(135deg,rgba(62,224,192,.1),rgba(58,169,255,.07)),var(--panel);
-    border:1px solid rgba(62,224,192,.3);border-radius:18px;padding:26px 28px;margin-bottom:30px;
+    background:linear-gradient(135deg,#e7f8f4,#eef3ff),var(--panel);
+    border:1px solid #c8ece5;border-radius:18px;padding:26px 28px;margin-bottom:28px;
     box-shadow:var(--shadow)}
   .hero::after{content:'';position:absolute;right:-40px;top:-60px;width:200px;height:200px;
-    background:radial-gradient(circle,rgba(62,224,192,.18),transparent 70%);pointer-events:none}
+    background:radial-gradient(circle,rgba(23,184,166,.18),transparent 70%);pointer-events:none}
   .hero .scene{display:inline-block;font-size:12px;font-weight:600;color:var(--accent2);
-    border:1px solid rgba(245,196,105,.35);background:rgba(245,196,105,.1);
-    padding:4px 12px;border-radius:20px}
+    border:1px solid #f0d9b0;background:#fff5e6;padding:4px 12px;border-radius:20px}
   .hero h3{margin:12px 0 8px;font-size:24px;font-weight:800;letter-spacing:.3px}
   .hero p{margin:4px 0;color:var(--muted)}
   .hero .goal{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
@@ -95,17 +84,16 @@
 
   .section{margin-bottom:34px;scroll-margin-top:70px}
   .section h3{font-size:19px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
-  .section h3 .num{background:var(--grad);color:#06231d;font-size:12px;font-weight:800;
+  .section h3 .num{background:var(--grad);color:#fff;font-size:12px;font-weight:800;
     width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
-    box-shadow:0 4px 12px rgba(62,224,192,.3)}
+    box-shadow:0 4px 12px rgba(23,184,166,.28)}
   .section .desc{color:var(--muted);font-size:13px;margin:0 0 16px}
 
-  .card{background:linear-gradient(180deg,rgba(255,255,255,.02),transparent),var(--panel);
-    border:1px solid var(--line);border-radius:14px;
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
     padding:17px 19px;margin-bottom:13px;box-shadow:var(--shadow-sm);
     transition:border-color .18s ease,transform .18s ease}
-  .card:hover{border-color:#37507e;transform:translateY(-1px)}
-  .group-title{font-size:14px;color:var(--accent2);font-weight:600;margin:22px 0 10px}
+  .card:hover{border-color:#b7d9d2;transform:translateY(-1px)}
+  .group-title{font-size:14px;color:var(--accent2);font-weight:700;margin:22px 0 10px}
 
   /* word card */
   .word-row{display:flex;align-items:flex-start;gap:12px}
@@ -116,7 +104,7 @@
   .pos{font-size:12px;color:var(--muted);font-style:italic}
   .cn{font-size:14px;margin:3px 0 0}
   .ex{background:var(--panel2);border-radius:9px;padding:9px 13px;margin-top:9px;font-size:13.5px;
-    border-left:2px solid rgba(62,224,192,.4)}
+    border-left:3px solid var(--accent)}
   .ex .en-line{display:flex;align-items:center;gap:8px}
   .ex .en-txt{flex:1}
   .ex .ex-cn{color:var(--muted);font-size:12.5px;margin-top:4px}
@@ -125,168 +113,162 @@
     background:var(--panel2);color:var(--txt);cursor:pointer;font-size:15px;
     display:flex;align-items:center;justify-content:center;transition:all .15s ease}
   .icon-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
-  .icon-btn.speaking{background:var(--speak);border-color:var(--speak);color:#fff;
-    animation:pulse 1s infinite}
-  .icon-btn.mastered{background:var(--done);border-color:var(--done);color:#fff}
-  @keyframes pulse{50%{opacity:.6}}
+  .icon-btn.mastered{background:var(--accent);border-color:var(--accent);color:#fff}
+  .mini-speak{background:#eaf2ff;border:1px solid #cfe0fb;color:var(--speak);
+    border-radius:7px;padding:3px 9px;cursor:pointer;font-size:12px;white-space:nowrap}
+  .mini-speak:hover{background:var(--speak);color:#fff;border-color:var(--speak)}
+  .mini-speak.speaking,.speaking{animation:pulse 1s infinite;background:var(--speak);color:#fff;border-color:var(--speak)}
+  @keyframes pulse{50%{opacity:.55}}
 
-  /* sentence */
-  .sent-en{font-size:16px;line-height:1.75;margin-bottom:12px}
-  .breakdown{margin:10px 0;padding-left:18px}
-  .breakdown li{margin:5px 0;font-size:13.5px;color:#c8d6e2}
-  .trans{background:var(--panel2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;
-    padding:10px 14px;font-size:14px;margin:12px 0}
-  .pattern-box{font-size:13px;color:var(--muted);border:1px dashed var(--line);
-    border-radius:8px;padding:10px 14px}
+  .breakdown{margin:8px 0;padding-left:20px;color:var(--muted)}
+  .breakdown li{margin:5px 0;padding-left:2px}
+  .sent-en{font-size:16px;font-weight:600;line-height:1.7;margin:8px 0 12px}
+  .trans{background:var(--panel2);border-radius:9px;padding:10px 13px;margin-top:10px;font-size:13.5px}
+  .trans b{color:var(--accent)}
+  .pattern-box{background:#fff8ec;border:1px solid #f3dfb9;border-radius:10px;padding:11px 14px;
+    font-size:13.5px;line-height:1.7}
   .pattern-box b{color:var(--accent2)}
-  .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:9px;
-    padding:8px 13px;font-size:13px;cursor:pointer;transition:all .15s ease}
-  .chip:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
-
-  /* reading */
-  .quiz-q{font-weight:600;margin-bottom:4px}
-  .quiz-cn{color:var(--muted);font-size:13px;margin-bottom:8px}
-  .quiz-ans{display:none;margin-top:10px;padding:10px 14px;background:rgba(52,201,138,.1);
-    border-left:3px solid var(--done);border-radius:0 9px 9px 0;font-size:13.5px}
-  .quiz-ans.open{display:block}
-  .quiz-ans .ref{color:var(--muted);font-size:12px;margin-top:4px}
-  .quiz-btns{display:flex;gap:8px}
-
-  /* dialogue */
-  .dlg-line{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
-  .dlg-line:last-child{border-bottom:none}
-  .spk{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#f5c469,#e0a63a);
-    color:#3a2f16;font-weight:800;font-size:13px;display:flex;align-items:center;
-    justify-content:center;flex:none;box-shadow:0 3px 10px rgba(245,196,105,.25)}
-  .spk.B{background:var(--accent);color:#06231d}
-  .dlg-body{flex:1}
-  .dlg-en{font-size:15px;display:flex;align-items:center;gap:8px}
-  .dlg-cn{color:var(--muted);font-size:13px;margin-top:2px}
-  .dlg-tip{font-size:12px;color:var(--accent2);margin-top:3px}
-
-  .mini-speak{border:none;background:none;color:var(--speak);cursor:pointer;font-size:14px;
-    padding:2px 4px;flex:none}
-  .mini-speak:hover{text-shadow:0 0 8px var(--speak)}
-  .mini-speak.speaking{animation:pulse 1s infinite}
-
-  /* checklist */
-  .check-item{display:flex;align-items:center;gap:10px;padding:10px 0;
-    border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
-  .check-item:last-child{border-bottom:none}
-  .check-item input{width:18px;height:18px;accent-color:var(--done);cursor:pointer}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);border-radius:20px;padding:7px 14px;
+    font-size:13px;cursor:pointer;transition:.15s}
+  .chip:hover{background:#e3f6f2;border-color:var(--accent);color:var(--accent)}
+  .quiz-q{font-size:15px;font-weight:600;margin:8px 0 4px}
+  .quiz-cn{color:var(--muted);font-size:13.5px}
+  .quiz-btns{margin-top:10px}
+  .quiz-ans,.quiz-opt{display:none}
+  .quiz-ans.open{display:block;margin-top:10px;background:#eefaf5;border:1px solid #bfe8d5;
+    border-radius:10px;padding:11px 14px;font-size:13.5px}
+  .ref{color:var(--muted);font-size:12px;margin-top:6px}
+  .dlg-line{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .dlg-line:last-child{border-bottom:0}
+  .spk{flex:none;font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;height:fit-content;
+    background:#eef3ff;color:var(--speak);border:1px solid #d5e3fb;white-space:nowrap}
+  .spk.B{background:#fff2e8;color:#c2661c;border-color:#f3d8bb}
+  .dlg-body{flex:1;min-width:0}
+  .dlg-en{font-size:14.5px;font-weight:600;line-height:1.7}
+  .dlg-cn{color:var(--muted);font-size:13px;margin-top:3px}
+  .dlg-tip{color:var(--accent2);font-size:12.5px;margin-top:6px}
+  .check-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;cursor:pointer;font-size:14px}
+  .check-item input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px}
   .check-item.done span{color:var(--muted);text-decoration:line-through}
 
-  /* notebook drawer */
-  .drawer{position:fixed;right:0;top:0;width:380px;max-width:92vw;height:100vh;
-    background:linear-gradient(180deg,rgba(21,31,54,.98),rgba(11,16,32,.98));
-    border-left:1px solid var(--line);z-index:50;
-    transform:translateX(100%);transition:.25s;box-shadow:-10px 0 40px rgba(0,0,0,.5);
-    display:flex;flex-direction:column}
-  .drawer.open{transform:none}
-  .drawer-head{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;
-    justify-content:space-between;align-items:center}
+  /* 整段精读 / 语法专栏 */
+  .passage-en{background:var(--panel2);border-left:3px solid var(--accent);border-radius:9px;
+    padding:14px 16px;margin:10px 0;font-size:15px;line-height:1.85}
+  .passage-cn{background:#eefaf5;border-radius:9px;padding:12px 15px;margin:10px 0;
+    font-size:13.5px;line-height:1.8;color:var(--txt)}
+  .note-row{border-top:1px solid var(--line);padding:11px 0}
+  .note-row:first-of-type{border-top:0}
+  .note-en{font-size:14px;font-weight:600;line-height:1.7}
+  .note-cn{color:var(--muted);font-size:13px;margin-top:3px}
+  .note-tip{font-size:12.5px;color:var(--accent2);background:var(--panel2);border-radius:7px;
+    padding:6px 10px;margin-top:6px}
+  .grammar-intro{background:var(--panel2);border-radius:9px;padding:11px 14px;margin:8px 0 12px;
+    font-size:13.5px;line-height:1.75}
+  .grammar-ex{border-left:3px solid var(--accent2);padding:2px 0 2px 14px;margin:14px 0}
+  .grammar-ex .en{font-size:14.5px;font-weight:600;line-height:1.7}
+  .grammar-ex .cn{color:var(--muted);font-size:13px;margin-top:3px}
+  .grammar-ex .note{font-size:12.5px;color:var(--accent2);margin-top:5px}
+  .grammar-tip{background:#fff8ec;border:1px solid #f3dfb9;border-radius:10px;padding:11px 14px;
+    font-size:13px;line-height:1.7;margin-top:12px}
+  /* 生词本抽屉 */
+  .drawer{position:fixed;right:0;top:0;bottom:0;width:360px;max-width:92vw;background:var(--panel);
+    box-shadow:-12px 0 40px rgba(30,64,110,.16);z-index:60;transform:translateX(105%);
+    transition:transform .25s ease;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+  .drawer.open{transform:translateX(0)}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;
+    border-bottom:1px solid var(--line)}
   .drawer-head h3{margin:0;font-size:16px}
-  .close-x{background:none;border:none;color:var(--txt);font-size:22px;cursor:pointer}
-  .drawer-body{padding:16px 20px;overflow-y:auto;flex:1}
-  .nb-empty{color:var(--muted);text-align:center;padding:40px 10px;font-size:13px}
+  .drawer-body{flex:1;overflow-y:auto;padding:12px 18px}
+  .drawer-foot{padding:14px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .close-x{background:none;border:0;cursor:pointer;color:var(--muted);font-size:22px;line-height:1;padding:2px 6px}
+  .close-x:hover{color:var(--danger)}
   .nb-word{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .nb-word .w{flex:1}
-  .nb-word .w .w-en{font-weight:700;font-size:15px}
-  .nb-word .w .w-cn{font-size:12px;color:var(--muted)}
-  .nb-word .src-tag{font-size:10px;color:var(--accent2);border:1px solid #6b5220;
-    border-radius:6px;padding:1px 6px}
-  .drawer-foot{padding:14px 20px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .nb-word .w{flex:1;min-width:0}
+  .w-en{font-weight:700;font-size:14px}
+  .w-cn{color:var(--muted);font-size:12.5px}
+  .nb-empty{color:var(--muted);text-align:center;padding:40px 10px;font-size:13.5px;line-height:1.8}
 
-  .fab{position:fixed;right:24px;bottom:24px;z-index:40;background:var(--grad);
-    color:#06231d;border:none;border-radius:30px;padding:13px 22px;font-size:14px;
-    font-weight:800;cursor:pointer;box-shadow:0 8px 26px rgba(62,224,192,.4);
-    transition:transform .18s ease,box-shadow .18s ease}
-  .fab:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(62,224,192,.55)}
-
-  .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(10px);
-    background:var(--panel2);border:1px solid var(--line);padding:10px 18px;border-radius:10px;
-    font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+  /* 悬浮按钮 */
+  .fab{position:fixed;right:22px;bottom:22px;z-index:40;background:var(--grad);color:#fff;
+    border:0;border-radius:30px;padding:12px 20px;font-size:14px;font-weight:700;cursor:pointer;
+    box-shadow:0 8px 22px rgba(23,184,166,.35)}
+  .fab:hover{filter:brightness(1.05)}
+  .fab span{background:rgba(255,255,255,.25);border-radius:12px;padding:1px 8px;margin-left:4px}
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(20px);
+    background:#1f2b3d;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:80;box-shadow:var(--shadow)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-  /* ---------- 平台：词库 / 复习 / 统计 / 管理 ---------- */
-  .plat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 16px}
-  .plat-tabs button{background:var(--panel);border:1px solid var(--line);color:var(--muted);
-    padding:8px 16px;border-radius:20px;cursor:pointer;font-size:13px;transition:all .15s ease}
-  .plat-tabs button:hover{border-color:var(--accent);color:var(--txt);transform:translateY(-1px)}
-  .plat-tabs button.active{background:var(--grad);border-color:transparent;color:#06231d;
-    font-weight:800;box-shadow:0 4px 14px rgba(62,224,192,.3)}
-  .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-  .filters input,.filters select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);
-    border-radius:8px;padding:8px 10px;font-size:13px}
-  .filters input[type=text]{flex:1;min-width:180px}
-  .filters .cnt{color:var(--muted);font-size:12px;margin-left:auto;white-space:nowrap}
-  .src-tag{display:inline-block;font-size:11px;color:var(--accent2);background:#3a2f16;
-    border:1px solid #6b5220;border-radius:10px;padding:1px 8px;margin-left:6px}
-  .btn-mini{background:var(--panel2);border:1px solid var(--line);color:var(--txt);
-    border-radius:8px;padding:7px 12px;cursor:pointer;font-size:12.5px}
-  .btn-mini:hover{border-color:var(--accent)}
-  .btn-mini.pri{background:var(--grad);color:#06231d;border-color:transparent;font-weight:800;
-    box-shadow:0 4px 12px rgba(62,224,192,.25)}
-  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
-  .stat-box{background:linear-gradient(180deg,rgba(62,224,192,.06),transparent),var(--panel);
-    border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow-sm)}
-  .stat-box .n{font-size:28px;font-weight:800;background:var(--grad);
-    -webkit-background-clip:text;background-clip:text;color:transparent}
-  .stat-box .l{font-size:12px;color:var(--muted);margin-top:2px}
-  .bar{height:6px;background:var(--panel2);border-radius:4px;margin-top:8px;overflow:hidden}
-  .bar>i{display:block;height:100%;background:var(--done);border-radius:4px}
+  /* 平台全屏浮层 */
+  .platform{position:fixed;inset:0;background:rgba(31,43,61,.45);backdrop-filter:blur(5px);
+    z-index:50;opacity:0;pointer-events:none;transition:opacity .22s}
+  .platform.open{opacity:1;pointer-events:auto}
+  .platform-inner{max-width:1000px;margin:0 auto;height:100%;background:var(--bg);
+    padding:22px 32px 80px;overflow-y:auto;box-shadow:0 0 60px rgba(30,64,110,.22)}
+  .platform-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .platform-head h2{margin:0;font-size:20px}
+  .plat-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:12px}
+  .plat-tabs button{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:9px 16px;cursor:pointer;font-size:13.5px;color:var(--muted)}
+  .plat-tabs button:hover{border-color:var(--accent);color:var(--accent)}
+  .plat-tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .filters{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .filters input,.filters select{background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:8px 11px;font-size:13px;color:var(--txt)}
+  .filters input{flex:1;min-width:180px}
+  .filters .cnt{font-size:12px;color:var(--muted);margin-left:auto}
+  .btn-mini{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 13px;
+    cursor:pointer;font-size:13px;color:var(--txt)}
+  .btn-mini:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-mini.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .btn-mini.pri:hover{filter:brightness(1.05);color:#fff}
+  .src-tag{background:#eef3ff;color:var(--speak);border-radius:6px;padding:2px 8px;font-size:11.5px}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .stat-box{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;
+    text-align:center;box-shadow:var(--shadow-sm)}
+  .stat-box .n{font-size:26px;font-weight:800;color:var(--accent)}
+  .stat-box .l{font-size:12px;color:var(--muted);margin-top:4px}
+  .bar{height:7px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:var(--grad);border-radius:6px}
+  .quiz-score{font-size:14px;font-weight:700;color:var(--accent);margin-bottom:10px}
+  .quiz-opt{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);
+    border-radius:10px;padding:11px 14px;margin:8px 0;cursor:pointer;font-size:14px;color:var(--txt)}
+  .quiz-opt:hover{border-color:var(--accent)}
+  .quiz-opt.right{background:#eefaf5;border-color:var(--done);color:var(--done);font-weight:700}
+  .quiz-opt.wrong{background:#fdeef1;border-color:var(--danger);color:var(--danger)}
   .issue-manage-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
   .issue-manage-row .im-t{flex:1}
   .issue-manage-row .im-t .t{font-weight:600}
   .issue-manage-row .im-t .s{font-size:12px;color:var(--muted)}
-  .switch{width:42px;height:24px;border-radius:14px;background:var(--line);border:none;cursor:pointer;
-    position:relative;transition:.2s;flex:none}
-  .switch::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
-    background:#fff;transition:.2s}
-  .switch.on{background:var(--done)}
-  .switch.on::after{left:21px}
-  .quiz-q{font-size:22px;font-weight:700;margin:8px 0 4px}
-  .quiz-opt{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);
-    color:var(--txt);border-radius:10px;padding:12px 16px;margin:8px 0;cursor:pointer;font-size:14px}
-  .quiz-opt:hover{border-color:var(--accent)}
-  .quiz-opt.right{background:#14382a;border-color:var(--done);color:#7fe0b0}
-  .quiz-opt.wrong{background:#3a1d1d;border-color:#c05b5b;color:#f0a0a0}
-  .quiz-score{font-size:14px;color:var(--muted);margin:10px 0}
-
-  .platform{position:fixed;inset:0;z-index:80;background:rgba(15,20,25,.97);
-    display:none;overflow-y:auto}
-  .platform.open{display:block}
-  .platform-inner{max-width:960px;margin:0 auto;padding:24px 32px 80px}
-  .platform-head{display:flex;align-items:center;justify-content:space-between;
-    border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
-  .platform-head h2{margin:0;font-size:20px}
+  .switch{width:44px;height:25px;border-radius:20px;border:0;background:var(--line);cursor:pointer;
+    position:relative;transition:background .18s;flex:none}
+  .switch::after{content:'';position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);transition:transform .18s}
+  .switch.on{background:var(--accent)}
+  .switch.on::after{transform:translateX(19px)}
 
   @media(max-width:760px){
-    aside{width:100%;height:auto;position:static;flex-direction:column;border-right:none}
-    .app{flex-direction:column}
-    .brand{padding:14px 16px 10px}
-    .brand h1{font-size:17px}
-    .nav{display:block;max-height:none;overflow-x:auto;overflow-y:hidden;
-      padding:8px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-      white-space:nowrap;-webkit-overflow-scrolling:touch}
-    .nav .nav-label{display:inline-block;padding:4px 10px 4px 0;font-size:10px}
-    .nav .issue-item,.nav .mod-list{display:inline-block;vertical-align:top;margin:0 4px 0 0}
-    .nav .issue-item{padding:8px 10px;min-width:96px}
-    .nav .issue-item .t{font-size:12px}
-    .nav .issue-item .s{font-size:10px}
-    .nav .mod-list{white-space:nowrap}
-    .nav .mod-item{display:inline-block;padding:7px 10px;font-size:12px}
+    aside{width:100%;height:auto;position:static;border-right:0;border-bottom:1px solid var(--line)}
+    .brand{padding:12px 16px}
+    .nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px}
+    .nav-label{display:none}
+    .nav .mod-list{flex-direction:row;gap:6px}
+    .nav .mod-item{padding:7px 11px;font-size:12.5px;white-space:nowrap}
+    .side-foot{display:none}
     .content{padding:20px 16px}
     .topbar{padding:12px 16px;gap:8px}
-  .topbar h2{margin:0;font-size:18px;font-weight:700}
-    .topbar .src{flex-basis:100%}
+    .topbar h2{font-size:16px}
+    .topbar .src{flex-basis:100%;min-width:0}
+    .issue-pick select{max-width:170px}
+    .hero h3{font-size:20px}
     .word-row{gap:8px}
     .platform-inner{padding:18px 16px 80px}
     .platform-head h2{font-size:17px}
+    .filters .cnt{margin-left:0;width:100%}
     .drawer{width:100%;max-width:100vw}
   }
-</style>
+  </style>
 </head>
 <body>
 <div class="app">
@@ -303,6 +285,9 @@
     <div class="topbar">
       <h2 id="topTitle">加载中…</h2>
       <span class="src" id="topSrc"></span>
+      <label class="issue-pick">期数
+        <select id="issueSel" onchange="changeIssue(this.value)"></select>
+      </label>
       <label class="rate-ctrl">语速
         <input type="range" id="rate" min="0.6" max="1.3" step="0.05" value="0.9">
         <span class="rate-val" id="rateVal">0.9x</span>
@@ -346,295 +331,1320 @@
  */
 
 const ISSUES = [
-  {
-    id: "issue01",
-    title: "第 01 期",
-    subtitle: "RT8086B 电源芯片手册",
-    source: "Richtek RT8086B Datasheet V3.0 · 13 页 · 2018",
-    scene: "硬件工程师读英文规格书（datasheet）",
-    goal: "掌握电源领域高频词 + datasheet 万能句型，做到能读、能说、能介绍一颗芯片。",
-
-    vocabGroups: [
-      {
-        group: "A 组 · 描述「电源转换」的核心动词",
-        words: [
-          { word: "convert", ipa: "/kənˈvɜːrt/", pos: "v.", cn: "转换（电压/能量形式）", en: "a step-down DC-DC converter", exCn: "降压 DC-DC 转换器" },
-          { word: "regulate", ipa: "/ˈreɡjuleɪt/", pos: "v.", cn: "调节、稳压", en: "the regulated output voltage is adjustable", exCn: "稳压输出是可调的" },
-          { word: "deliver", ipa: "/dɪˈlɪvər/", pos: "v.", cn: "输出、提供（电流/功率）", en: "while delivering up to 3.5A of output current", exCn: "同时提供最高 3.5A 的输出电流" },
-          { word: "adjust", ipa: "/əˈdʒʌst/", pos: "v.", cn: "调整", en: "the output voltage is adjustable from 0.6V to 3.3V", exCn: "输出电压可在 0.6V 到 3.3V 间调节" },
-          { word: "support", ipa: "/səˈpɔːrt/", pos: "v.", cn: "支持（范围/功能）", en: "can support the input voltage range from 2.8V to 5.5V", exCn: "可支持 2.8V 到 5.5V 的输入电压范围" },
-          { word: "track", ipa: "/træk/", pos: "v.", cn: "跟随、跟踪", en: "VFB voltage will track the internal ramp voltage", exCn: "VFB 电压将跟随内部斜坡电压" }
-        ]
+    {
+      "id": "issue01",
+      "title": "第 01 期",
+      "subtitle": "RT8086B 电源芯片手册",
+      "source": "Richtek RT8086B Datasheet V3.0 · 13 页 · 2018",
+      "scene": "硬件工程师读英文规格书（datasheet）",
+      "goal": "掌握电源领域高频词 + datasheet 万能句型，做到能读、能说、能介绍一颗芯片。",
+      "vocabGroups": [
+        {
+          "group": "A 组 · 描述「电源转换」的核心动词",
+          "words": [
+            {
+              "word": "convert",
+              "ipa": "/kənˈvɜːrt/",
+              "pos": "v.",
+              "cn": "转换（电压/能量形式）",
+              "en": "a step-down DC-DC converter",
+              "exCn": "降压 DC-DC 转换器"
+            },
+            {
+              "word": "regulate",
+              "ipa": "/ˈreɡjuleɪt/",
+              "pos": "v.",
+              "cn": "调节、稳压",
+              "en": "the regulated output voltage is adjustable",
+              "exCn": "稳压输出是可调的"
+            },
+            {
+              "word": "deliver",
+              "ipa": "/dɪˈlɪvər/",
+              "pos": "v.",
+              "cn": "输出、提供（电流/功率）",
+              "en": "while delivering up to 3.5A of output current",
+              "exCn": "同时提供最高 3.5A 的输出电流"
+            },
+            {
+              "word": "adjust",
+              "ipa": "/əˈdʒʌst/",
+              "pos": "v.",
+              "cn": "调整",
+              "en": "the output voltage is adjustable from 0.6V to 3.3V",
+              "exCn": "输出电压可在 0.6V 到 3.3V 间调节"
+            },
+            {
+              "word": "support",
+              "ipa": "/səˈpɔːrt/",
+              "pos": "v.",
+              "cn": "支持（范围/功能）",
+              "en": "can support the input voltage range from 2.8V to 5.5V",
+              "exCn": "可支持 2.8V 到 5.5V 的输入电压范围"
+            },
+            {
+              "word": "track",
+              "ipa": "/træk/",
+              "pos": "v.",
+              "cn": "跟随、跟踪",
+              "en": "VFB voltage will track the internal ramp voltage",
+              "exCn": "VFB 电压将跟随内部斜坡电压"
+            }
+          ]
+        },
+        {
+          "group": "B 组 · 描述「电路行为」的高频词",
+          "words": [
+            {
+              "word": "threshold",
+              "ipa": "/ˈθreʃhoʊld/",
+              "pos": "n.",
+              "cn": "阈值、门限",
+              "en": "lower than threshold voltage 0.2V",
+              "exCn": "低于 0.2V 的阈值电压"
+            },
+            {
+              "word": "enable",
+              "ipa": "/ɪˈneɪbl/",
+              "pos": "v.",
+              "cn": "使能、开启",
+              "en": "a logic-high enables the converter",
+              "exCn": "高电平使能转换器"
+            },
+            {
+              "word": "shut down",
+              "ipa": "/ˈʃʌt daʊn/",
+              "pos": "phr.v.",
+              "cn": "关断、停机",
+              "en": "forces the IC into shutdown mode",
+              "exCn": "迫使芯片进入关断模式"
+            },
+            {
+              "word": "trigger",
+              "ipa": "/ˈtrɪɡər/",
+              "pos": "v.",
+              "cn": "触发（保护动作）",
+              "en": "the OCP will be triggered",
+              "exCn": "过流保护将被触发"
+            },
+            {
+              "word": "exceed",
+              "ipa": "/ɪkˈsiːd/",
+              "pos": "v.",
+              "cn": "超过（温度/限值）",
+              "en": "when the junction temperature exceeds 140°C",
+              "exCn": "当结温超过 140°C"
+            },
+            {
+              "word": "sense",
+              "ipa": "/sens/",
+              "pos": "v.",
+              "cn": "检测、采样",
+              "en": "the sensed valley inductor current",
+              "exCn": "采样到的电感谷值电流"
+            },
+            {
+              "word": "eliminate",
+              "ipa": "/ɪˈlɪmɪneɪt/",
+              "pos": "v.",
+              "cn": "消除、省去",
+              "en": "eliminate the need for an external Schottky diode",
+              "exCn": "省去外部肖特基二极管"
+            },
+            {
+              "word": "optimize",
+              "ipa": "/ˈɑːptɪmaɪz/",
+              "pos": "v.",
+              "cn": "优化",
+              "en": "transient response to be optimized over a wide range of loads",
+              "exCn": "在宽负载范围内优化瞬态响应"
+            }
+          ]
+        },
+        {
+          "group": "C 组 · 结构与状态词（读懂句子的 glue）",
+          "words": [
+            {
+              "word": "internal",
+              "ipa": "/ɪnˈtɜːrnl/",
+              "pos": "adj.",
+              "cn": "内部的（芯片内集成）",
+              "en": "the internal synchronous low on-resistance power switches",
+              "exCn": "内部同步低导通电阻功率开关"
+            },
+            {
+              "word": "external",
+              "ipa": "/ɪkˈstɜːrnl/",
+              "pos": "adj.",
+              "cn": "外部的（外接元件）",
+              "en": "via an external resistive divider",
+              "exCn": "通过一个外接电阻分压器"
+            },
+            {
+              "word": "typical",
+              "ipa": "/ˈtɪpɪkl/",
+              "pos": "adj.",
+              "cn": "典型的（典型值）",
+              "en": "The typical soft-start time is 2ms",
+              "exCn": "典型软启动时间为 2ms"
+            },
+            {
+              "word": "available",
+              "ipa": "/əˈveɪləbl/",
+              "pos": "adj.",
+              "cn": "可用的、可选的",
+              "en": "The available input voltage range is from 2.8V to 5.5V",
+              "exCn": "可用输入电压范围为 2.8V 到 5.5V"
+            },
+            {
+              "word": "compliant",
+              "ipa": "/kəmˈplaɪənt/",
+              "pos": "adj.",
+              "cn": "符合（标准）",
+              "en": "RoHS compliant and Halogen Free",
+              "exCn": "符合 RoHS 且无卤素"
+            },
+            {
+              "word": "hysteresis",
+              "ipa": "/ˌhɪstəˈriːsɪs/",
+              "pos": "n.",
+              "cn": "迟滞、回差",
+              "en": "decreases below the hysteresis of 20°C",
+              "exCn": "降到 20°C 的迟滞窗口以下"
+            },
+            {
+              "word": "reinstate",
+              "ipa": "/ˌriːɪnˈsteɪt/",
+              "pos": "v.",
+              "cn": "恢复（原状态/流程）",
+              "en": "the device reinstates the power up sequence",
+              "exCn": "器件重新执行上电时序"
+            }
+          ]
+        },
+        {
+          "group": "D 组 · 引脚 / 功能名词（Pin Description 专用）",
+          "words": [
+            {
+              "word": "VIN",
+              "ipa": "Voltage Input",
+              "pos": "n.",
+              "cn": "电源输入",
+              "en": "Supply voltage for internal control circuit",
+              "exCn": "内部控制电路供电电压"
+            },
+            {
+              "word": "FB",
+              "ipa": "Feedback",
+              "pos": "n.",
+              "cn": "反馈",
+              "en": "Feedback input. This pin used to set the output voltage",
+              "exCn": "反馈输入，用于设定输出电压"
+            },
+            {
+              "word": "EN",
+              "ipa": "Enable",
+              "pos": "n.",
+              "cn": "使能",
+              "en": "Enable control input. A logic-high enables the converter",
+              "exCn": "使能控制输入，高电平使能转换器"
+            },
+            {
+              "word": "PGOOD",
+              "ipa": "Power Good",
+              "pos": "n.",
+              "cn": "电源正常指示",
+              "en": "Power good indicator, pulled to high when FB is within 10%",
+              "exCn": "电源正常指示，FB 在 ±10% 内时拉高"
+            },
+            {
+              "word": "GND",
+              "ipa": "Ground",
+              "pos": "n.",
+              "cn": "地",
+              "en": "Power ground and analog ground",
+              "exCn": "功率地和模拟地"
+            },
+            {
+              "word": "ripple",
+              "ipa": "/ˈrɪpl/",
+              "pos": "n.",
+              "cn": "纹波",
+              "en": "output voltage ripple",
+              "exCn": "输出电压纹波"
+            },
+            {
+              "word": "divider",
+              "ipa": "/dɪˈvaɪdər/",
+              "pos": "n.",
+              "cn": "分压器",
+              "en": "an external resistive divider",
+              "exCn": "一个外接电阻分压器"
+            }
+          ]
+        },
+        {
+          "group": "E 组 · 进阶术语（读懂规格书的加分项）",
+          "words": [
+            {
+              "word": "synchronous",
+              "ipa": "/ˈsɪŋkrənəs/",
+              "pos": "adj.",
+              "cn": "同步的（用 MOSFET 代替二极管整流）",
+              "en": "The RT8086B is a high efficiency, synchronous step-down DC-DC converter.",
+              "exCn": "RT8086B 是一款高效率同步降压 DC-DC 转换器。"
+            },
+            {
+              "word": "comparator",
+              "ipa": "/kəmˈpærətər/",
+              "pos": "n.",
+              "cn": "比较器（比较两个电压并翻转输出）",
+              "en": "the high side P-MOSFET is turned on when the switch controller is set by the comparator and is turned off when the Ton comparator resets the switch controller.",
+              "exCn": "当比较器置位开关控制器时，高侧 P-MOSFET 导通；当 Ton 比较器复位控制器时，它关断。"
+            },
+            {
+              "word": "reference",
+              "ipa": "/ˈrefrəns/",
+              "pos": "n.",
+              "cn": "基准、参考电压",
+              "en": "The error amplifier EA adjusts COMP voltage by comparing the feedback signal (VFB) from the output voltage with the internal 0.6V reference.",
+              "exCn": "误差放大器 EA 将来自输出电压的反馈信号（VFB）与内部 0.6V 基准进行比较，从而调节 COMP 电压。"
+            },
+            {
+              "word": "ramp",
+              "ipa": "/ræmp/",
+              "pos": "n.",
+              "cn": "斜坡、爬升电压",
+              "en": "An internal current source charges an internal capacitor to build the soft-start ramp voltage.",
+              "exCn": "内部电流源给内部电容充电，以建立软启动斜坡电压。"
+            },
+            {
+              "word": "valley",
+              "ipa": "/ˈvæli/",
+              "pos": "n.",
+              "cn": "谷值（波形的最低点）",
+              "en": "The RT8086B provides over-current protection by detecting low side MOSFET valley inductor current.",
+              "exCn": "RT8086B 通过检测低侧 MOSFET 的电感谷值电流来提供过流保护。"
+            },
+            {
+              "word": "inductor",
+              "ipa": "/ɪnˈdʌktər/",
+              "pos": "n.",
+              "cn": "电感（储能元件）",
+              "en": "then the COMP voltage rises to allow higher inductor current to match the load current.",
+              "exCn": "随后 COMP 电压上升，允许更大的电感电流来匹配负载电流。"
+            },
+            {
+              "word": "architecture",
+              "ipa": "/ˈɑːrkɪtektʃər/",
+              "pos": "n.",
+              "cn": "架构（电路的控制结构）",
+              "en": "The RT8086B uses a constant on-time, current mode architecture.",
+              "exCn": "RT8086B 采用恒定导通时间、电流模式的架构。"
+            },
+            {
+              "word": "open drain",
+              "ipa": "/ˈoʊpən dreɪn/",
+              "pos": "n.",
+              "cn": "开漏（输出结构，需外部上拉）",
+              "en": "the PGOOD open drain output will be high impedance.",
+              "exCn": "PGOOD 开漏输出将呈高阻态。"
+            },
+            {
+              "word": "current limit",
+              "ipa": "/ˈkʌrənt ˈlɪmɪt/",
+              "pos": "n.",
+              "cn": "限流、电流限值",
+              "en": "If the sensed valley inductor current is over the current limit threshold (4.5A min.), the OCP will be triggered.",
+              "exCn": "如果采样到的电感谷值电流超过限流阈值（最小 4.5A），过流保护将被触发。"
+            },
+            {
+              "word": "hiccup",
+              "ipa": "/ˈhɪkʌp/",
+              "pos": "n.",
+              "cn": "打嗝模式（间歇性重启的保护方式）",
+              "en": "The output under voltage protection is designed to operate in Hiccup mode.",
+              "exCn": "输出欠压保护被设计为工作在打嗝模式。"
+            },
+            {
+              "word": "UVLO",
+              "ipa": "/ˌjuːviːˈloʊ/",
+              "pos": "n.",
+              "cn": "欠压锁定（Under Voltage Lockout）",
+              "en": "The RT8086B has input Under Voltage Lockout protection (UVLO).",
+              "exCn": "RT8086B 具有输入欠压锁定（UVLO）保护。"
+            },
+            {
+              "word": "transient",
+              "ipa": "/trænˈziːnt/",
+              "pos": "n./adj.",
+              "cn": "瞬态（负载突变时的短暂过渡过程）",
+              "en": "When load transient occurs, the output capacitor supplies the load current before the controller can respond.",
+              "exCn": "当负载瞬态发生时，输出电容在控制器响应之前先向负载提供电流。"
+            }
+          ]
+        }
+      ],
+      "affixNote": "词汇规律：注意 -able（可…的：adjustable / available）、-tion（名词：protection / operation）、re-（再：reinstates）。认识词缀，能猜出一串新词。",
+      "sentences": [
+        {
+          "title": "句 1 · General Description（第 1 页）",
+          "en": "The RT8086B is a high efficiency, synchronous step-down DC-DC converter. The available input voltage range is from 2.8V to 5.5V and the regulated output voltage is adjustable from 0.6V to 3.3V while delivering up to 3.5A of output current.",
+          "breakdown": [
+            "The RT8086B = 主语（产品名）",
+            "is a ... converter = 系表结构：『是一个…转换器』（中文常省略『是一个』）",
+            "high efficiency, synchronous step-down DC-DC = 一串前置定语，按效率→拓扑→功能→类型排列",
+            "range is from A to B = 范围表达：从…到…",
+            "while delivering... = 现在分词作伴随状语：『同时能提供…』"
+          ],
+          "translation": "RT8086B 是一款高效率、同步降压型 DC-DC 转换器。其可用输入电压范围为 2.8V 至 5.5V，稳压输出可在 0.6V 至 3.3V 间调节，同时可提供最高 3.5A 的输出电流。",
+          "pattern": "照葫芦画瓢：The XXX is a low-power wireless sensor. The supply voltage is from 1.8V to 3.6V, while consuming only 5µA in sleep mode."
+        },
+        {
+          "title": "句 2 · Operation 核心句（第 3 页）",
+          "en": "When the load current increases, it causes a drop in the feedback voltage relative to the reference, then the COMP voltage rises to allow higher inductor current to match the load current.",
+          "breakdown": [
+            "When A increases = 时间状语从句：『当 A 增大时』",
+            "it causes a drop in B = 主句：『它导致 B 下降』（cause a drop/rise in… 描述量变化的高频句型）",
+            "relative to the reference = 介词短语：『相对于基准』",
+            "then ... rises to allow ... to match ... = 结果链：『于是…升高，以允许…去匹配…』",
+            "这是典型的因果链叙述：一个量变化 → 另一个量变化 → 系统响应"
+          ],
+          "translation": "当负载电流增大时，会导致反馈电压相对于基准电压下降，随后 COMP 电压上升，允许更大的电感电流来匹配负载电流。",
+          "pattern": "照葫芦画瓢：When the temperature rises, it causes an increase in leakage current, then the controller reduces the output to protect the device."
+        },
+        {
+          "title": "句 3 · 保护机制句（第 3 页 Thermal Shutdown）",
+          "en": "Once the die temperature decreases below the hysteresis of 20°C, the device reinstates the power up sequence.",
+          "breakdown": [
+            "Once ... = 连词：『一旦…（就…）』（比 when 更强调条件满足立即发生）",
+            "decreases below ... = 『降到…以下』（反义：increases above / exceeds）",
+            "reinstates the power up sequence = 『重新执行上电时序』"
+          ],
+          "translation": "一旦芯片温度下降到 20°C 的迟滞窗口以下，器件将重新执行上电时序。",
+          "pattern": "照葫芦画瓢：Once the voltage returns within the normal range, the flag is cleared automatically."
+        },
+        {
+          "title": "句 4 · Operation 核心句（第 3 页）",
+          "en": "In normal operation, the high side P-MOSFET is turned on when the switch controller is set by the comparator and is turned off when the Ton comparator resets the switch controller.",
+          "breakdown": [
+            "In normal operation = 介词短语作状语：『在正常工作状态下』",
+            "the high side P-MOSFET is turned on = 主语 + 被动语态：『高侧 P-MOSFET 被导通』",
+            "when the switch controller is set by the comparator = when 引导的时间状语从句，内部又是被动：『当开关控制器被比较器置位时』",
+            "and is turned off = 与 is turned on 并列的第二个谓语（共用主语）：『并被关断』",
+            "when the Ton comparator resets the switch controller = 第二个 when 从句：『当 Ton 比较器复位开关控制器时』"
+          ],
+          "translation": "在正常工作状态下，当开关控制器被比较器置位时，高侧 P-MOSFET 导通；而当 Ton 比较器复位开关控制器时，它被关断。",
+          "pattern": "照葫芦画瓢：In normal operation, the switch is closed when the controller is triggered by the sensor and is opened when the timer resets the circuit."
+        },
+        {
+          "title": "句 5 · UV Comparator 核心句（第 3 页）",
+          "en": "If the feedback voltage (VFB) is lower than threshold voltage 0.2V, the UV comparator's output will go high and the switch controller will turn off the high side MOSFET.",
+          "breakdown": [
+            "If the feedback voltage (VFB) is lower than threshold voltage 0.2V = if 引导的条件状语从句：『如果反馈电压低于 0.2V 阈值』",
+            "the UV comparator's output will go high = 主句第一部分：『UV 比较器的输出将变高』",
+            "go high = 系表结构，go 在这里相当于 become：『变为高电平』",
+            "and the switch controller will turn off the high side MOSFET = 并列的第二个主句：『并且开关控制器将关断高侧 MOSFET』",
+            "两个主句共用同一个 if 条件，是 datasheet 描述『条件 → 多个动作』的典型写法"
+          ],
+          "translation": "如果反馈电压（VFB）低于 0.2V 阈值电压，UV 比较器的输出将变高，并且开关控制器将关断高侧 MOSFET。",
+          "pattern": "照葫芦画瓢：If the sensed voltage is lower than the reference, the comparator will change state and the controller will shut down the power stage."
+        },
+        {
+          "title": "句 6 · Constant On-Time 核心句（第 1 页）",
+          "en": "The current mode constant on-time operation with internal compensation allows the transient response to be optimized over a wide range of loads and output capacitors.",
+          "breakdown": [
+            "The current mode constant on-time operation = 主语核心：『电流模式恒定导通时间的工作方式』",
+            "with internal compensation = 介词短语作后置定语：『带内部补偿的』",
+            "allows the transient response to be optimized = allow sb./sth. to do 结构 + 被动：『使瞬态响应得以被优化』",
+            "to be optimized = 不定式的被动式（to be + 过去分词）：『被优化』",
+            "over a wide range of loads and output capacitors = 介词短语作状语：『在很宽的负载和输出电容范围内』"
+          ],
+          "translation": "带内部补偿的电流模式恒定导通时间工作方式，使瞬态响应能够在很宽的负载和输出电容范围内得到优化。",
+          "pattern": "照葫芦画瓢：The control scheme allows the output voltage to be regulated over a broad range of operating conditions."
+        }
+      ],
+      "patterns": [
+        "The device is a ... converter that supports ... —— 器件分类 + 能力",
+        "When X exceeds / drops below Y, the IC will ... —— 条件触发行为",
+        "... is adjustable from A to B while delivering up to C —— 参数范围 + 伴随能力"
+      ],
+      "reading": [
+        {
+          "q": "What is the input voltage range of the RT8086B?",
+          "qCn": "RT8086B 的输入电压范围是多少？",
+          "answer": "2.8V to 5.5V.",
+          "ref": "原文 P1"
+        },
+        {
+          "q": "Why does the internal synchronous switch eliminate the need for an external Schottky diode?",
+          "qCn": "为什么内部同步开关能省掉外部肖特基二极管？（用英文答一句）",
+          "answer": "Because the internal low on-resistance power switches increase efficiency, so no external Schottky diode is needed.",
+          "ref": "P1: internal synchronous low on-resistance power switches increase efficiency..."
+        },
+        {
+          "q": "According to 'Over-Current Protection', at what current is the OCP triggered?",
+          "qCn": "根据过流保护章节，电流达到多少会触发 OCP？",
+          "answer": "4.5A (min.) — the sensed valley inductor current over the current limit threshold.",
+          "ref": "P3"
+        },
+        {
+          "q": "True or False: When EN is logic-low, the converter keeps running at full power.",
+          "qCn": "判断：EN 为低电平时，转换器仍满功率运行。",
+          "answer": "False. A logic-low forces the IC into shutdown mode.",
+          "ref": "P2 EN pin"
+        },
+        {
+          "q": "In your own words, describe what happens when the junction temperature exceeds 140°C.",
+          "qCn": "用自己的话说：结温超过 140°C 会发生什么？",
+          "answer": "The thermal shutdown forces the device to stop switching; it only restarts once the die falls 20°C below the trip point.",
+          "ref": "P3 OTP"
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "A",
+          "en": "What's the input range on this chip?",
+          "cn": "这颗芯片的输入范围是多少？",
+          "tip": "input range 重音在 input"
+        },
+        {
+          "speaker": "B",
+          "en": "It supports 2.8 to 5.5 volts, and the output is adjustable from 0.6 to 3.3.",
+          "cn": "支持 2.8 到 5.5 伏，输出在 0.6 到 3.3 伏可调。",
+          "tip": "『2.8 to 5.5 volts』中 to 弱读成 /tə/"
+        },
+        {
+          "speaker": "A",
+          "en": "Mine's dropping out under load. I think the feedback is sagging.",
+          "cn": "我这颗一带载就掉压，我觉得反馈在下跌。",
+          "tip": "drop out = 掉压/退出；sag = 下垂"
+        },
+        {
+          "speaker": "B",
+          "en": "Check FB — if VFB drops below 0.2V, the UV comparator trips and shuts the high-side MOSFET off.",
+          "cn": "查 FB——如果 VFB 跌到 0.2V 以下，UV 比较器就跳闸，关掉高端 MOSFET。",
+          "tip": "drops below 连读 /drɒps bɪˈloʊ/"
+        },
+        {
+          "speaker": "A",
+          "en": "Could it be thermal? It's pretty hot.",
+          "cn": "会不会是过热？挺烫的。",
+          "tip": "thermal = 热（的），工程师口语常用"
+        },
+        {
+          "speaker": "B",
+          "en": "Maybe. The device stops switching above 140°C and only reinstates the sequence once it cools 20 degrees.",
+          "cn": "有可能。140°C 以上停止开关，只有冷却 20 度才重新上电。",
+          "tip": "140°C 读作 one forty degrees Celsius"
+        },
+        {
+          "speaker": "A",
+          "en": "Good call. I'll add more copper and recheck the threshold.",
+          "cn": "说得对。我加些覆铜，再查一下阈值。",
+          "tip": "Good call = 好主意（口语高频）"
+        }
+      ],
+      "dialogueTipsTitle": "口语替换练习（把参数换成你手上的芯片）",
+      "dialogueTemplate": "It supports ____ to ____ volts, and the output is adjustable from ____ to ____. If ____ drops below ____, the chip will ____.",
+      "retell": {
+        "prompt": "合上讲义，用 5 句英文向『同事』介绍 RT8086B，至少用上 4 个本课生词。",
+        "hints": "converter / adjustable / threshold / trigger / shuts down / internal",
+        "sample": "The RT8086B is a synchronous step-down converter from Richtek. Its output is adjustable from 0.6V to 3.3V and it can deliver up to 3.5A. It has internal switches, so no external diode is needed. If the feedback voltage drops below a threshold, the protection will trigger and the chip shuts down. It also stops switching when it gets too hot."
       },
-      {
-        group: "B 组 · 描述「电路行为」的高频词",
-        words: [
-          { word: "threshold", ipa: "/ˈθreʃhoʊld/", pos: "n.", cn: "阈值、门限", en: "lower than threshold voltage 0.2V", exCn: "低于 0.2V 的阈值电压" },
-          { word: "enable", ipa: "/ɪˈneɪbl/", pos: "v.", cn: "使能、开启", en: "a logic-high enables the converter", exCn: "高电平使能转换器" },
-          { word: "shut down", ipa: "/ˈʃʌt daʊn/", pos: "phr.v.", cn: "关断、停机", en: "forces the IC into shutdown mode", exCn: "迫使芯片进入关断模式" },
-          { word: "trigger", ipa: "/ˈtrɪɡər/", pos: "v.", cn: "触发（保护动作）", en: "the OCP will be triggered", exCn: "过流保护将被触发" },
-          { word: "exceed", ipa: "/ɪkˈsiːd/", pos: "v.", cn: "超过（温度/限值）", en: "when the junction temperature exceeds 140°C", exCn: "当结温超过 140°C" },
-          { word: "sense", ipa: "/sens/", pos: "v.", cn: "检测、采样", en: "the sensed valley inductor current", exCn: "采样到的电感谷值电流" },
-          { word: "eliminate", ipa: "/ɪˈlɪmɪneɪt/", pos: "v.", cn: "消除、省去", en: "eliminate the need for an external Schottky diode", exCn: "省去外部肖特基二极管" },
-          { word: "optimize", ipa: "/ˈɑːptɪmaɪz/", pos: "v.", cn: "优化", en: "transient response to be optimized over a wide range of loads", exCn: "在宽负载范围内优化瞬态响应" }
-        ]
-      },
-      {
-        group: "C 组 · 结构与状态词（读懂句子的 glue）",
-        words: [
-          { word: "internal", ipa: "/ɪnˈtɜːrnl/", pos: "adj.", cn: "内部的（芯片内集成）", en: "the internal synchronous low on-resistance power switches", exCn: "内部同步低导通电阻功率开关" },
-          { word: "external", ipa: "/ɪkˈstɜːrnl/", pos: "adj.", cn: "外部的（外接元件）", en: "via an external resistive divider", exCn: "通过一个外接电阻分压器" },
-          { word: "typical", ipa: "/ˈtɪpɪkl/", pos: "adj.", cn: "典型的（典型值）", en: "The typical soft-start time is 2ms", exCn: "典型软启动时间为 2ms" },
-          { word: "available", ipa: "/əˈveɪləbl/", pos: "adj.", cn: "可用的、可选的", en: "The available input voltage range is from 2.8V to 5.5V", exCn: "可用输入电压范围为 2.8V 到 5.5V" },
-          { word: "compliant", ipa: "/kəmˈplaɪənt/", pos: "adj.", cn: "符合（标准）", en: "RoHS compliant and Halogen Free", exCn: "符合 RoHS 且无卤素" },
-          { word: "hysteresis", ipa: "/ˌhɪstəˈriːsɪs/", pos: "n.", cn: "迟滞、回差", en: "decreases below the hysteresis of 20°C", exCn: "降到 20°C 的迟滞窗口以下" },
-          { word: "reinstate", ipa: "/ˌriːɪnˈsteɪt/", pos: "v.", cn: "恢复（原状态/流程）", en: "the device reinstates the power up sequence", exCn: "器件重新执行上电时序" }
-        ]
-      },
-      {
-        group: "D 组 · 引脚 / 功能名词（Pin Description 专用）",
-        words: [
-          { word: "VIN", ipa: "Voltage Input", pos: "n.", cn: "电源输入", en: "Supply voltage for internal control circuit", exCn: "内部控制电路供电电压" },
-          { word: "FB", ipa: "Feedback", pos: "n.", cn: "反馈", en: "Feedback input. This pin used to set the output voltage", exCn: "反馈输入，用于设定输出电压" },
-          { word: "EN", ipa: "Enable", pos: "n.", cn: "使能", en: "Enable control input. A logic-high enables the converter", exCn: "使能控制输入，高电平使能转换器" },
-          { word: "PGOOD", ipa: "Power Good", pos: "n.", cn: "电源正常指示", en: "Power good indicator, pulled to high when FB is within 10%", exCn: "电源正常指示，FB 在 ±10% 内时拉高" },
-          { word: "GND", ipa: "Ground", pos: "n.", cn: "地", en: "Power ground and analog ground", exCn: "功率地和模拟地" },
-          { word: "ripple", ipa: "/ˈrɪpl/", pos: "n.", cn: "纹波", en: "output voltage ripple", exCn: "输出电压纹波" },
-          { word: "divider", ipa: "/dɪˈvaɪdər/", pos: "n.", cn: "分压器", en: "an external resistive divider", exCn: "一个外接电阻分压器" }
-        ]
-      }
-    ],
-
-    affixNote: "词汇规律：注意 -able（可…的：adjustable / available）、-tion（名词：protection / operation）、re-（再：reinstates）。认识词缀，能猜出一串新词。",
-
-    sentences: [
-      {
-        title: "句 1 · General Description（第 1 页）",
-        en: "The RT8086B is a high efficiency, synchronous step-down DC-DC converter. The available input voltage range is from 2.8V to 5.5V and the regulated output voltage is adjustable from 0.6V to 3.3V while delivering up to 3.5A of output current.",
-        breakdown: [
-          "The RT8086B = 主语（产品名）",
-          "is a ... converter = 系表结构：『是一个…转换器』（中文常省略『是一个』）",
-          "high efficiency, synchronous step-down DC-DC = 一串前置定语，按效率→拓扑→功能→类型排列",
-          "range is from A to B = 范围表达：从…到…",
-          "while delivering... = 现在分词作伴随状语：『同时能提供…』"
-        ],
-        translation: "RT8086B 是一款高效率、同步降压型 DC-DC 转换器。其可用输入电压范围为 2.8V 至 5.5V，稳压输出可在 0.6V 至 3.3V 间调节，同时可提供最高 3.5A 的输出电流。",
-        pattern: "照葫芦画瓢：The XXX is a low-power wireless sensor. The supply voltage is from 1.8V to 3.6V, while consuming only 5µA in sleep mode."
-      },
-      {
-        title: "句 2 · Operation 核心句（第 3 页）",
-        en: "When the load current increases, it causes a drop in the feedback voltage relative to the reference, then the COMP voltage rises to allow higher inductor current to match the load current.",
-        breakdown: [
-          "When A increases = 时间状语从句：『当 A 增大时』",
-          "it causes a drop in B = 主句：『它导致 B 下降』（cause a drop/rise in… 描述量变化的高频句型）",
-          "relative to the reference = 介词短语：『相对于基准』",
-          "then ... rises to allow ... to match ... = 结果链：『于是…升高，以允许…去匹配…』",
-          "这是典型的因果链叙述：一个量变化 → 另一个量变化 → 系统响应"
-        ],
-        translation: "当负载电流增大时，会导致反馈电压相对于基准电压下降，随后 COMP 电压上升，允许更大的电感电流来匹配负载电流。",
-        pattern: "照葫芦画瓢：When the temperature rises, it causes an increase in leakage current, then the controller reduces the output to protect the device."
-      },
-      {
-        title: "句 3 · 保护机制句（第 3 页 Thermal Shutdown）",
-        en: "Once the die temperature decreases below the hysteresis of 20°C, the device reinstates the power up sequence.",
-        breakdown: [
-          "Once ... = 连词：『一旦…（就…）』（比 when 更强调条件满足立即发生）",
-          "decreases below ... = 『降到…以下』（反义：increases above / exceeds）",
-          "reinstates the power up sequence = 『重新执行上电时序』"
-        ],
-        translation: "一旦芯片温度下降到 20°C 的迟滞窗口以下，器件将重新执行上电时序。",
-        pattern: "照葫芦画瓢：Once the voltage returns within the normal range, the flag is cleared automatically."
-      }
-    ],
-
-    patterns: [
-      "The device is a ... converter that supports ... —— 器件分类 + 能力",
-      "When X exceeds / drops below Y, the IC will ... —— 条件触发行为",
-      "... is adjustable from A to B while delivering up to C —— 参数范围 + 伴随能力"
-    ],
-
-    reading: [
-      { q: "What is the input voltage range of the RT8086B?", qCn: "RT8086B 的输入电压范围是多少？", answer: "2.8V to 5.5V.", ref: "原文 P1" },
-      { q: "Why does the internal synchronous switch eliminate the need for an external Schottky diode?", qCn: "为什么内部同步开关能省掉外部肖特基二极管？（用英文答一句）", answer: "Because the internal low on-resistance power switches increase efficiency, so no external Schottky diode is needed.", ref: "P1: internal synchronous low on-resistance power switches increase efficiency..." },
-      { q: "According to 'Over-Current Protection', at what current is the OCP triggered?", qCn: "根据过流保护章节，电流达到多少会触发 OCP？", answer: "4.5A (min.) — the sensed valley inductor current over the current limit threshold.", ref: "P3" },
-      { q: "True or False: When EN is logic-low, the converter keeps running at full power.", qCn: "判断：EN 为低电平时，转换器仍满功率运行。", answer: "False. A logic-low forces the IC into shutdown mode.", ref: "P2 EN pin" },
-      { q: "In your own words, describe what happens when the junction temperature exceeds 140°C.", qCn: "用自己的话说：结温超过 140°C 会发生什么？", answer: "The thermal shutdown forces the device to stop switching; it only restarts once the die falls 20°C below the trip point.", ref: "P3 OTP" }
-    ],
-
-    dialogue: [
-      { speaker: "A", en: "What's the input range on this chip?", cn: "这颗芯片的输入范围是多少？", tip: "input range 重音在 input" },
-      { speaker: "B", en: "It supports 2.8 to 5.5 volts, and the output is adjustable from 0.6 to 3.3.", cn: "支持 2.8 到 5.5 伏，输出在 0.6 到 3.3 伏可调。", tip: "『2.8 to 5.5 volts』中 to 弱读成 /tə/" },
-      { speaker: "A", en: "Mine's dropping out under load. I think the feedback is sagging.", cn: "我这颗一带载就掉压，我觉得反馈在下跌。", tip: "drop out = 掉压/退出；sag = 下垂" },
-      { speaker: "B", en: "Check FB — if VFB drops below 0.2V, the UV comparator trips and shuts the high-side MOSFET off.", cn: "查 FB——如果 VFB 跌到 0.2V 以下，UV 比较器就跳闸，关掉高端 MOSFET。", tip: "drops below 连读 /drɒps bɪˈloʊ/" },
-      { speaker: "A", en: "Could it be thermal? It's pretty hot.", cn: "会不会是过热？挺烫的。", tip: "thermal = 热（的），工程师口语常用" },
-      { speaker: "B", en: "Maybe. The device stops switching above 140°C and only reinstates the sequence once it cools 20 degrees.", cn: "有可能。140°C 以上停止开关，只有冷却 20 度才重新上电。", tip: "140°C 读作 one forty degrees Celsius" },
-      { speaker: "A", en: "Good call. I'll add more copper and recheck the threshold.", cn: "说得对。我加些覆铜，再查一下阈值。", tip: "Good call = 好主意（口语高频）" }
-    ],
-
-    dialogueTipsTitle: "口语替换练习（把参数换成你手上的芯片）",
-    dialogueTemplate: "It supports ____ to ____ volts, and the output is adjustable from ____ to ____. If ____ drops below ____, the chip will ____.",
-
-    retell: {
-      prompt: "合上讲义，用 5 句英文向『同事』介绍 RT8086B，至少用上 4 个本课生词。",
-      hints: "converter / adjustable / threshold / trigger / shuts down / internal",
-      sample: "The RT8086B is a synchronous step-down converter from Richtek. Its output is adjustable from 0.6V to 3.3V and it can deliver up to 3.5A. It has internal switches, so no external diode is needed. If the feedback voltage drops below a threshold, the protection will trigger and the chip shuts down. It also stops switching when it gets too hot."
+      "checklist": [
+        "我能用英文说出 5 个以上电源领域生词",
+        "我能看懂 \"When X exceeds Y, the IC will...\" 这类句子",
+        "我能用 from...to... 和 while doing 各造一句",
+        "我能跟读对话框并替换参数复述",
+        "我能用 5 句英文介绍一颗芯片"
+      ],
+      "passages": [
+        {
+          "title": "Operation 段落精读（第 3 页）",
+          "source": "RT8086B Datasheet, Operation section",
+          "en": "The RT8086B is a synchronous low voltage step-down converter that can support the input voltage range from 2.8V to 5.5V and the output current can be up to 3.5A. The RT8086B uses a constant on-time, current mode architecture. In normal operation, the high side P-MOSFET is turned on when the switch controller is set by the comparator and is turned off when the Ton comparator resets the switch controller. Low side MOSFET peak current is measured by internal RSENSE. The error amplifier EA adjusts COMP voltage by comparing the feedback signal (VFB) from the output voltage with the internal 0.6V reference.",
+          "cn": "RT8086B 是一款同步低压降压转换器，可支持 2.8V 至 5.5V 的输入电压范围，输出电流最高可达 3.5A。RT8086B 采用恒定导通时间、电流模式的控制架构。在正常工作状态下，当开关控制器被比较器置位时，高侧 P-MOSFET 导通；当 Ton 比较器复位开关控制器时，它关断。低侧 MOSFET 的峰值电流由内部采样电阻 RSENSE 测量。误差放大器 EA 将来自输出电压的反馈信号（VFB）与内部 0.6V 基准进行比较，从而调节 COMP 电压。",
+          "notes": [
+            {
+              "en": "The RT8086B is a synchronous low voltage step-down converter that can support the input voltage range from 2.8V to 5.5V and the output current can be up to 3.5A.",
+              "cn": "RT8086B 是一款同步低压降压转换器，可支持 2.8V 至 5.5V 的输入电压范围，输出电流最高可达 3.5A。",
+              "tip": "that can support... 是定语从句，修饰 converter，相当于中文的『一款能支持…的转换器』；be up to 表示『最高可达』。"
+            },
+            {
+              "en": "The RT8086B uses a constant on-time, current mode architecture.",
+              "cn": "RT8086B 采用恒定导通时间、电流模式的控制架构。",
+              "tip": "constant on-time（恒定导通时间）和 current mode（电流模式）并列作定语，修饰 architecture；技术定语常常一串名词叠在名词前。"
+            },
+            {
+              "en": "In normal operation, the high side P-MOSFET is turned on when the switch controller is set by the comparator and is turned off when the Ton comparator resets the switch controller.",
+              "cn": "在正常工作状态下，当开关控制器被比较器置位时，高侧 P-MOSFET 导通；当 Ton 比较器复位开关控制器时，它关断。",
+              "tip": "两个 when 从句分别对应『导通』和『关断』；is turned on / is set by 都是被动语态——手册关注『谁被怎样』而非『谁做』。"
+            },
+            {
+              "en": "Low side MOSFET peak current is measured by internal RSENSE.",
+              "cn": "低侧 MOSFET 的峰值电流由内部采样电阻 RSENSE 测量。",
+              "tip": "is measured by... 是被动语态 + by 引出执行者；by 后面就是『被谁/用什么』。"
+            },
+            {
+              "en": "The error amplifier EA adjusts COMP voltage by comparing the feedback signal (VFB) from the output voltage with the internal 0.6V reference.",
+              "cn": "误差放大器 EA 将来自输出电压的反馈信号（VFB）与内部 0.6V 基准进行比较，从而调节 COMP 电压。",
+              "tip": "by comparing A with B = 『通过将 A 与 B 比较』，by + doing 表示手段；compare...with... 是固定搭配。"
+            }
+          ]
+        },
+        {
+          "title": "Thermal Shutdown (OTP) 段落精读（第 3 页）",
+          "source": "RT8086B Datasheet, Thermal Shutdown (OTP) section",
+          "en": "The device implements an internal thermal shutdown function when the junction temperature exceeds 140°C. The thermal shutdown forces the device to stop switching when the junction temperature exceeds the thermal shutdown threshold. Once the die temperature decreases below the hysteresis of 20°C, the device reinstates the power up sequence.",
+          "cn": "当结温超过 140°C 时，器件会启动内部热关断功能。当结温超过热关断阈值时，热关断保护会迫使器件停止开关动作。一旦芯片温度降到 20°C 的迟滞窗口以下，器件将重新执行上电时序。",
+          "notes": [
+            {
+              "en": "The device implements an internal thermal shutdown function when the junction temperature exceeds 140°C.",
+              "cn": "当结温超过 140°C 时，器件会启动内部热关断功能。",
+              "tip": "when 引导时间状语从句；主句在前、从句在后，中文常把从句先翻译出来才自然。"
+            },
+            {
+              "en": "The thermal shutdown forces the device to stop switching when the junction temperature exceeds the thermal shutdown threshold.",
+              "cn": "当结温超过热关断阈值时，热关断保护会迫使器件停止开关动作。",
+              "tip": "force + 宾语 + to do = 『迫使…做某事』；stop switching 中 stop 后接动名词，表示停止正在进行的动作。"
+            },
+            {
+              "en": "Once the die temperature decreases below the hysteresis of 20°C, the device reinstates the power up sequence.",
+              "cn": "一旦芯片温度降到 20°C 的迟滞窗口以下，器件将重新执行上电时序。",
+              "tip": "Once = 『一旦…（就…）』，比 when 更强调条件一满足立即发生；die temperature 就是芯片（裸片）温度，等同于 junction temperature。"
+            }
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "语法一 · 被动语态（Passive Voice）",
+          "intro": "规格书描述的是『器件被怎样处理』，而不是『谁去操作它』，所以被动语态在 datasheet 里出现频率极高。结构是 be + 过去分词（+ by...）；不关心动作发出者时，by 短语常常省略。看懂被动，就看懂了大部分保护与工作描述句。",
+          "examples": [
+            {
+              "en": "Low side MOSFET peak current is measured by internal RSENSE.",
+              "cn": "低侧 MOSFET 的峰值电流由内部采样电阻 RSENSE 测量。",
+              "note": "is measured by... = 『被…测量』；动作对象 peak current 反而当主语。"
+            },
+            {
+              "en": "When OCP is tripped, the RT8086B will keep the over current threshold level until the over current condition is removed.",
+              "cn": "当过流保护被触发时，RT8086B 将保持过流阈值电平，直到过流状况被消除为止。",
+              "note": "is tripped 与 is removed 都是被动：从句里也大量使用，别被 when/until 分散注意力。"
+            },
+            {
+              "en": "The output under voltage protection is designed to operate in Hiccup mode.",
+              "cn": "输出欠压保护被设计为工作在打嗝模式。",
+              "note": "is designed to do = 『被设计用来做…』，datasheet 介绍功能定位的固定说法。"
+            }
+          ],
+          "tip": "读到 is + 过去分词就停一下，先找『谁被怎么样』；若后面有 by，by 后面就是执行者或工具。"
+        },
+        {
+          "title": "语法二 · 条件句与 when / if / once 引导的状语从句（Conditional & Adverbial Clauses）",
+          "intro": "datasheet 最核心的逻辑是『条件 → 动作』：当电压超过阈值、一旦温度下降、如果输入掉到某值以下，芯片就执行某个动作。when（当…时）、if（如果）、once（一旦…就…）引导的从句说明条件，主句说明结果。中文习惯把条件从句先译出来，读英文时却常放在后面。",
+          "examples": [
+            {
+              "en": "The device implements an internal thermal shutdown function when the junction temperature exceeds 140°C.",
+              "cn": "当结温超过 140°C 时，器件会启动内部热关断功能。",
+              "note": "when 从句后置：英文主句在前，中文翻译时要把它提前，才符合中文语序。"
+            },
+            {
+              "en": "If the sensed valley inductor current is over the current limit threshold (4.5A min.), the OCP will be triggered.",
+              "cn": "如果采样到的电感谷值电流超过限流阈值（最小 4.5A），过流保护将被触发。",
+              "note": "If 从句 + 主句 will... 是标准的『条件 → 结果』；注意 if 从句里仍用现在时。"
+            },
+            {
+              "en": "Once the die temperature decreases below the hysteresis of 20°C, the device reinstates the power up sequence.",
+              "cn": "一旦芯片温度降到 20°C 的迟滞窗口以下，器件将重新执行上电时序。",
+              "note": "Once 比 when 语气更强：『一…就…』，强调条件满足后立刻发生恢复动作。"
+            }
+          ],
+          "tip": "看到 when / if / once 就用铅笔括起从句，问自己『条件是什么、触发什么动作』；翻译时把从句搬到中文句子最前面。"
+        }
+      ]
     },
-
-    checklist: [
-      "我能用英文说出 5 个以上电源领域生词",
-      "我能看懂 \"When X exceeds Y, the IC will...\" 这类句子",
-      "我能用 from...to... 和 while doing 各造一句",
-      "我能跟读对话框并替换参数复述",
-      "我能用 5 句英文介绍一颗芯片"
-    ]
-  },
-  {
-    id: "issue02",
-    title: "第 02 期",
-    subtitle: "TPS61500 LED 驱动芯片手册",
-    source: "TI TPS61500 Datasheet (SLVS893) · 30 页 · 2008–2019",
-    scene: "硬件工程师读英文 LED 驱动规格书（datasheet）",
-    goal: "掌握 LED 驱动领域高频词 + 保护/调光句型，做到能读、能说、能介绍一颗 LED 驱动芯片。",
-
-    vocabGroups: [
-      {
-        group: "A 组 · 描述「LED 驱动 / 电源转换」的核心动词",
-        words: [
-          { word: "integrate", ipa: "/ˈɪntɪɡreɪt/", pos: "v.", cn: "集成（把功能做进芯片）", en: "The TPS61500 integrates a 3-A, 40-V low side switch FET", exCn: "TPS61500 集成了一颗 3A、40V 低边开关 FET" },
-          { word: "regulate", ipa: "/ˈreɡjuleɪt/", pos: "v.", cn: "调节、稳压", en: "The device regulates the FB pin voltage at 200 mV", exCn: "该器件把 FB 引脚电压调节在 200mV" },
-          { word: "sense", ipa: "/sens/", pos: "v.", cn: "检测、采样", en: "the LED current is sensed through a low-value resistor", exCn: "LED 电流通过一个低阻值电阻来检测" },
-          { word: "drive", ipa: "/draɪv/", pos: "v.", cn: "驱动（带负载）", en: "for driving up to 10 high-brightness LEDs in series", exCn: "用于串联驱动最多 10 颗高亮度 LED" },
-          { word: "program", ipa: "/ˈproʊɡræm/", pos: "v.", cn: "设定、编程（用外部元件设定参数）", en: "a resistor connects to this pin to program LED current", exCn: "一个电阻接到该引脚来设定 LED 电流" },
-          { word: "reduce", ipa: "/rɪˈduːs/", pos: "v.", cn: "降低、减小", en: "significantly reduces the start-up current spike", exCn: "显著减小启动电流尖峰" }
-        ]
+    {
+      "id": "issue02",
+      "title": "第 02 期",
+      "subtitle": "TPS61500 LED 驱动芯片手册",
+      "source": "TI TPS61500 Datasheet (SLVS893) · 30 页 · 2008–2019",
+      "scene": "硬件工程师读英文 LED 驱动规格书（datasheet）",
+      "goal": "掌握 LED 驱动领域高频词 + 保护/调光句型，做到能读、能说、能介绍一颗 LED 驱动芯片。",
+      "vocabGroups": [
+        {
+          "group": "A 组 · 描述「LED 驱动 / 电源转换」的核心动词",
+          "words": [
+            {
+              "word": "integrate",
+              "ipa": "/ˈɪntɪɡreɪt/",
+              "pos": "v.",
+              "cn": "集成（把功能做进芯片）",
+              "en": "The TPS61500 integrates a 3-A, 40-V low side switch FET",
+              "exCn": "TPS61500 集成了一颗 3A、40V 低边开关 FET"
+            },
+            {
+              "word": "regulate",
+              "ipa": "/ˈreɡjuleɪt/",
+              "pos": "v.",
+              "cn": "调节、稳压",
+              "en": "The device regulates the FB pin voltage at 200 mV",
+              "exCn": "该器件把 FB 引脚电压调节在 200mV"
+            },
+            {
+              "word": "sense",
+              "ipa": "/sens/",
+              "pos": "v.",
+              "cn": "检测、采样",
+              "en": "the LED current is sensed through a low-value resistor",
+              "exCn": "LED 电流通过一个低阻值电阻来检测"
+            },
+            {
+              "word": "drive",
+              "ipa": "/draɪv/",
+              "pos": "v.",
+              "cn": "驱动（带负载）",
+              "en": "for driving up to 10 high-brightness LEDs in series",
+              "exCn": "用于串联驱动最多 10 颗高亮度 LED"
+            },
+            {
+              "word": "program",
+              "ipa": "/ˈproʊɡræm/",
+              "pos": "v.",
+              "cn": "设定、编程（用外部元件设定参数）",
+              "en": "a resistor connects to this pin to program LED current",
+              "exCn": "一个电阻接到该引脚来设定 LED 电流"
+            },
+            {
+              "word": "reduce",
+              "ipa": "/rɪˈduːs/",
+              "pos": "v.",
+              "cn": "降低、减小",
+              "en": "significantly reduces the start-up current spike",
+              "exCn": "显著减小启动电流尖峰"
+            }
+          ]
+        },
+        {
+          "group": "B 组 · 描述「电路行为 / 保护」的高频词",
+          "words": [
+            {
+              "word": "threshold",
+              "ipa": "/ˈθreʃhoʊld/",
+              "pos": "n.",
+              "cn": "阈值、门限",
+              "en": "the threshold set by the error amplifier output",
+              "exCn": "由误差放大器输出设定的阈值"
+            },
+            {
+              "word": "exceed",
+              "ipa": "/ɪkˈsiːd/",
+              "pos": "v.",
+              "cn": "超过（温度/限值）",
+              "en": "when the typical junction temperature of 160°C is exceeded",
+              "exCn": "当典型结温超过 160°C"
+            },
+            {
+              "word": "eliminate",
+              "ipa": "/ɪˈlɪmɪneɪt/",
+              "pos": "v.",
+              "cn": "消除、省去",
+              "en": "the input inrush current is eliminated",
+              "exCn": "输入浪涌电流被消除"
+            },
+            {
+              "word": "prevent",
+              "ipa": "/prɪˈvent/",
+              "pos": "v.",
+              "cn": "防止、避免",
+              "en": "An undervoltage lockout prevents mis-operation of the device",
+              "exCn": "欠压锁定防止器件误操作"
+            },
+            {
+              "word": "trigger",
+              "ipa": "/ˈtrɪɡər/",
+              "pos": "v.",
+              "cn": "触发（保护动作）",
+              "en": "a VIN dip triggering the UVLO",
+              "exCn": "一次 VIN 跌落触发 UVLO"
+            },
+            {
+              "word": "clamp",
+              "ipa": "/klæmp/",
+              "pos": "v.",
+              "cn": "钳位、箝制",
+              "en": "the voltage at the capacitor clamps the output of the error amplifier",
+              "exCn": "电容上的电压钳位误差放大器的输出"
+            },
+            {
+              "word": "replenish",
+              "ipa": "/rɪˈplenɪʃ/",
+              "pos": "v.",
+              "cn": "补充、补给",
+              "en": "The inductor transfers stored energy to replenish the output capacitor",
+              "exCn": "电感转移储存的能量来补充输出电容"
+            },
+            {
+              "word": "disable",
+              "ipa": "/dɪsˈeɪbl/",
+              "pos": "v.",
+              "cn": "禁止、关断",
+              "en": "a pulldown resistor to disable the device when it is floating",
+              "exCn": "一个下拉电阻在悬空时关断器件"
+            }
+          ]
+        },
+        {
+          "group": "C 组 · 结构与状态词（读懂句子的 glue）",
+          "words": [
+            {
+              "word": "built-in",
+              "ipa": "/ˌbɪlt ˈɪn/",
+              "pos": "adj.",
+              "cn": "内置的（芯片内集成）",
+              "en": "a built-in soft-start circuit",
+              "exCn": "一个内置软启动电路"
+            },
+            {
+              "word": "internal",
+              "ipa": "/ɪnˈtɜːrnl/",
+              "pos": "adj.",
+              "cn": "内部的",
+              "en": "an internal bias current charges a capacitor",
+              "exCn": "一个内部偏置电流给电容充电"
+            },
+            {
+              "word": "external",
+              "ipa": "/ɪkˈstɜːrnl/",
+              "pos": "adj.",
+              "cn": "外部的（外接元件）",
+              "en": "an external resistor divider",
+              "exCn": "一个外接电阻分压器"
+            },
+            {
+              "word": "float",
+              "ipa": "/floʊt/",
+              "pos": "v.",
+              "cn": "悬空（引脚不接）",
+              "en": "Float this pin for PWM dimming",
+              "exCn": "将该引脚悬空以使用 PWM 调光"
+            },
+            {
+              "word": "series",
+              "ipa": "/ˈsɪriːz/",
+              "pos": "n.",
+              "cn": "串联",
+              "en": "high-brightness LEDs in series",
+              "exCn": "串联的高亮度 LED"
+            },
+            {
+              "word": "proportional",
+              "ipa": "/prəˈpɔːrʃənl/",
+              "pos": "adj.",
+              "cn": "成比例的",
+              "en": "scaled proportional to the external PWM signal's duty cycle",
+              "exCn": "与外部 PWM 信号占空比成比例地缩放"
+            },
+            {
+              "word": "audible",
+              "ipa": "/ˈɔːdəbl/",
+              "pos": "adj.",
+              "cn": "可听见的",
+              "en": "eliminates the audible noise",
+              "exCn": "消除可听噪声"
+            },
+            {
+              "word": "mis-operation",
+              "ipa": "/ˌmɪs ˌɒpəˈreɪʃn/",
+              "pos": "n.",
+              "cn": "误操作、误动作",
+              "en": "prevents mis-operation of the device",
+              "exCn": "防止器件误操作"
+            }
+          ]
+        },
+        {
+          "group": "D 组 · 引脚 / 功能名词（Pin Description 专用）",
+          "words": [
+            {
+              "word": "VIN",
+              "ipa": "Voltage Input",
+              "pos": "n.",
+              "cn": "电源输入",
+              "en": "The input pin to the IC. Connect VIN to a supply voltage between 2.9 V and 18 V",
+              "exCn": "IC 输入引脚，接 2.9V 到 18V 的电源电压"
+            },
+            {
+              "word": "FB",
+              "ipa": "Feedback",
+              "pos": "n.",
+              "cn": "反馈",
+              "en": "Feedback pin for positive voltage regulation. A resistor connects to this pin to program LED current",
+              "exCn": "正电压调节的反馈引脚，接电阻设定 LED 电流"
+            },
+            {
+              "word": "EN",
+              "ipa": "Enable",
+              "pos": "n.",
+              "cn": "使能",
+              "en": "Enable pin. When the voltage of this pin falls below the enable threshold for more than 10 ms, the IC turns off",
+              "exCn": "使能引脚，电压低于阈值超过 10ms 则关断"
+            },
+            {
+              "word": "DIMC",
+              "ipa": "Dimming Control",
+              "pos": "n.",
+              "cn": "调光控制",
+              "en": "Analog and PWM dimming method option pin. Float this pin for PWM dimming",
+              "exCn": "模拟/PWM 调光选择引脚，悬空为 PWM 调光"
+            },
+            {
+              "word": "OVP",
+              "ipa": "Overvoltage Protection",
+              "pos": "n.",
+              "cn": "过压保护",
+              "en": "Overvoltage protection for LED driver. The voltage is 1.229 V",
+              "exCn": "LED 驱动过压保护，电压为 1.229V"
+            },
+            {
+              "word": "SS",
+              "ipa": "Soft Start",
+              "pos": "n.",
+              "cn": "软启动",
+              "en": "Soft start programming pin. A capacitor between the SS pin and GND pin programs soft-start timing",
+              "exCn": "软启动设定引脚，SS 与 GND 间电容设定时序"
+            },
+            {
+              "word": "SW",
+              "ipa": "Switch Node",
+              "pos": "n.",
+              "cn": "开关节点",
+              "en": "This is the switching node of the IC. Connect SW to the switched side of the inductor",
+              "exCn": "IC 的开关节点，接到电感开关侧"
+            },
+            {
+              "word": "COMP",
+              "ipa": "Compensation",
+              "pos": "n.",
+              "cn": "补偿",
+              "en": "Output of the transconductance error amplifier. An external RC network is connected to this pin",
+              "exCn": "跨导误差放大器输出，接外部 RC 网络"
+            }
+          ]
+        },
+        {
+          "group": "E 组 · 进阶术语（读懂规格书的加分项）",
+          "words": [
+            {
+              "word": "low side switch",
+              "ipa": "/loʊ saɪd swɪtʃ/",
+              "pos": "n.",
+              "cn": "低边开关（接在低侧的功率开关管）",
+              "en": "a 3-A/40-V low side switch FET",
+              "exCn": "一颗 3A/40V 的低边开关 FET"
+            },
+            {
+              "word": "FET",
+              "ipa": "/fet/",
+              "pos": "n.",
+              "cn": "场效应管（MOSFET 的简称）",
+              "en": "the internal switch FET is turned off",
+              "exCn": "内部开关 FET 被关断"
+            },
+            {
+              "word": "slope compensation",
+              "ipa": "/sloʊp ˌkɒmpənˈseɪʃn/",
+              "pos": "n.",
+              "cn": "斜率补偿",
+              "en": "This slope compensation is necessary to avoid sub-harmonic oscillation",
+              "exCn": "这种斜率补偿对于避免次谐波振荡是必要的"
+            },
+            {
+              "word": "sub-harmonic oscillation",
+              "ipa": "/ˌsʌb hɑːˈmɒnɪk ˌɒsɪˈleɪʃn/",
+              "pos": "n.",
+              "cn": "次谐波振荡",
+              "en": "sub-harmonic oscillation that is intrinsic to the current mode control",
+              "exCn": "电流模式控制固有的次谐波振荡"
+            },
+            {
+              "word": "duty cycle",
+              "ipa": "/ˈduːti ˈsaɪkl/",
+              "pos": "n.",
+              "cn": "占空比",
+              "en": "the duty cycle of the converter is determined by the PWM control comparator",
+              "exCn": "转换器的占空比由 PWM 控制比较器决定"
+            },
+            {
+              "word": "oscillator",
+              "ipa": "/ˈɒsɪleɪtər/",
+              "pos": "n.",
+              "cn": "振荡器",
+              "en": "A ramp signal from the oscillator is added to the current ramp.",
+              "exCn": "来自振荡器的斜坡信号被叠加到电流斜坡上"
+            },
+            {
+              "word": "error amplifier",
+              "ipa": "/ˈerər ˈæmplɪfaɪər/",
+              "pos": "n.",
+              "cn": "误差放大器",
+              "en": "The output of the error amplifier is connected to the COMP pin.",
+              "exCn": "误差放大器的输出连接到 COMP 引脚"
+            },
+            {
+              "word": "compensation network",
+              "ipa": "/ˌkɒmpənˈseɪʃn ˈnetwɜːrk/",
+              "pos": "n.",
+              "cn": "补偿网络",
+              "en": "An external compensation network is connected to the COMP pin to optimize the feedback loop for stability and transient response.",
+              "exCn": "一个外部补偿网络接到 COMP 引脚，以优化反馈环路的稳定性和瞬态响应"
+            },
+            {
+              "word": "Schottky diode",
+              "ipa": "/ˈʃɒtki ˈdaɪoʊd/",
+              "pos": "n.",
+              "cn": "肖特基二极管",
+              "en": "the external Schottky diode is forward biased",
+              "exCn": "外部肖特基二极管正向导通"
+            },
+            {
+              "word": "inrush current",
+              "ipa": "/ˈɪnrʌʃ ˈkɜːrənt/",
+              "pos": "n.",
+              "cn": "浪涌电流（上电瞬间的冲击电流）",
+              "en": "thereby the input inrush current is eliminated",
+              "exCn": "从而输入浪涌电流被消除"
+            },
+            {
+              "word": "overshoot",
+              "ipa": "/ˈoʊvərʃuːt/",
+              "pos": "n.",
+              "cn": "过冲",
+              "en": "which significantly reduces the start-up current spike and output voltage overshoot",
+              "exCn": "显著减小启动电流尖峰和输出电压过冲"
+            },
+            {
+              "word": "junction temperature",
+              "ipa": "/ˈdʒʌŋkʃn ˈtemprətʃər/",
+              "pos": "n.",
+              "cn": "结温",
+              "en": "An internal thermal shutdown turns off the device when the typical junction temperature of 160°C is exceeded.",
+              "exCn": "当典型结温超过 160°C 时，内部热关断会关断器件"
+            }
+          ]
+        }
+      ],
+      "affixNote": "词汇规律：注意 -age（名词：voltage / leakage）、-tion（名词：regulation / protection / operation）、mis-（错：mis-operation）、re-（再：restart / recheck）。认识词缀，能猜出一串新词。",
+      "sentences": [
+        {
+          "title": "句 1 · Overview（第 9 页）",
+          "en": "The TPS61500 integrates a 3-A, 40-V low side switch FET for driving up to 10 high-brightness LEDs in series. The device regulates the FB pin voltage at 200 mV with current mode pulse width modulation (PWM) control, and the LED current is sensed through a low-value resistor in series with LEDs.",
+          "breakdown": [
+            "integrates a ... FET = 谓语动词 integrate + 宾语：『集成了一颗…场效应管』",
+            "for driving up to 10 LEDs = for + 动名词，表用途：『用于驱动最多 10 颗 LED』",
+            "in series = 串联（对比：in parallel 并联）",
+            "regulates the FB pin voltage at 200 mV = regulate A at B：『把 A 调节到 B』",
+            "with current mode PWM control = with 短语表方式：『用电流模式 PWM 控制』",
+            "is sensed through a low-value resistor = 被动语态：『通过低阻值电阻被检测』"
+          ],
+          "translation": "TPS61500 集成了一颗 3A、40V 的低边开关 FET，可串联驱动最多 10 颗高亮度 LED。该器件用电流模式 PWM 控制把 FB 引脚电压调节在 200mV，LED 电流则通过一颗与 LED 串联的低阻值电阻来检测。",
+          "pattern": "照葫芦画瓢：The chip drives up to 8 LEDs in series. The current is sensed through a 0.1-ohm resistor."
+        },
+        {
+          "title": "句 2 · Soft Start（第 10 页）",
+          "en": "The TPS61500 has a built-in soft-start circuit that significantly reduces the start-up current spike and output voltage overshoot. When the device is enabled, an internal bias current (typically 6 μA) charges a capacitor (C3) on the SS pin. The voltage at the capacitor clamps the output of the internal error amplifier that determines the duty cycle of PWM control, thereby the input inrush current is eliminated.",
+          "breakdown": [
+            "a built-in soft-start circuit that reduces... = that 引导定语从句，修饰 circuit",
+            "When the device is enabled = 时间状语从句（被动）：『当器件被使能时』",
+            "charges a capacitor = 给电容充电",
+            "clamps the output of ... = 钳位…的输出",
+            "thereby ... is eliminated = thereby + 被动：『由此…被消除』（书面语高频连接词）"
+          ],
+          "translation": "TPS61500 内置软启动电路，显著减小启动电流尖峰和输出电压过冲。器件使能后，一个内部偏置电流（典型 6μA）给 SS 引脚上的电容（C3）充电。电容上的电压钳位内部误差放大器的输出（该输出决定 PWM 的占空比），从而消除输入浪涌电流。",
+          "pattern": "照葫芦画瓢：When the capacitor reaches 1.8 V, the soft-start cycle is completed and the input inrush current is eliminated."
+        },
+        {
+          "title": "句 3 · Thermal Shutdown（第 10 页）",
+          "en": "An internal thermal shutdown turns off the device when the typical junction temperature of 160°C is exceeded. The device restarts when the junction temperature drops by 15°C.",
+          "breakdown": [
+            "turns off the device = 关断器件（turn off = 关闭）",
+            "when ... is exceeded = 时间状语从句（被动）：『当…被超过时』",
+            "junction temperature = 结温（芯片 PN 结温度）",
+            "drops by 15°C = 下降了 15°C（drop by 表降幅；drop to 表降到）"
+          ],
+          "translation": "当典型结温超过 160°C 时，内部热关断会关断器件。当结温下降 15°C 后，器件重新启动。",
+          "pattern": "照葫芦画瓢：The device shuts down when the temperature exceeds the limit, and restarts once it drops by 20°C."
+        },
+        {
+          "title": "句 4 · Overview 核心句（第 9 页）",
+          "en": "When the inductor current rises to the threshold set by the error amplifier output, the power switch turns off and the external Schottky diode is forward biased. The inductor transfers stored energy to replenish the output capacitor and supply the load current.",
+          "breakdown": [
+            "When the inductor current rises to... = 时间状语从句：『当电感电流上升到…时』",
+            "set by the error amplifier output = 过去分词短语作后置定语，修饰 threshold：『由误差放大器输出设定的（阈值）』",
+            "the power switch turns off and ... is forward biased = 两个并列主句：『功率开关关断，且外部肖特基二极管正向导通』（后句为被动语态）",
+            "stored energy = 过去分词作前置定语：『储存起来的能量』（= energy that is stored）",
+            "to replenish A and supply B = 不定式作目的状语，两个动词并列：『以补充 A 并供给 B』"
+          ],
+          "translation": "当电感电流上升到误差放大器输出所设定的阈值时，功率开关关断，外部肖特基二极管正向导通。电感把储存的能量转移出去，以补充输出电容并向负载供电。",
+          "pattern": "照葫芦画瓢：When the temperature rises above the limit set by the sensor, the device shuts down and the flag is latched internally."
+        },
+        {
+          "title": "句 5 · Soft Start 核心句（第 10 页）",
+          "en": "Once the capacitor reaches 1.8 V, the soft start cycle is completed and the soft start voltage no longer clamps the error amplifier output. Refer to Figure 14 and Figure 10 for the soft start waveform.",
+          "breakdown": [
+            "Once the capacitor reaches 1.8 V = Once 引导时间状语从句：『一旦电容电压达到 1.8V』（比 when 更强调条件满足）",
+            "the soft start cycle is completed = 主句被动语态：『软启动周期完成』",
+            "and the soft start voltage no longer clamps... = 并列主句；no longer 放在实义动词前：『不再钳位』",
+            "Refer to Figure 14 and Figure 10 for... = 祈使句，refer to...for... 是手册常见引用句型：『波形参见图 14 与图 10』"
+          ],
+          "translation": "一旦电容电压达到 1.8V，软启动周期即告完成，软启动电压不再钳位误差放大器的输出。软启动波形请参见图 14 和图 10。",
+          "pattern": "照葫芦画瓢：Once the timer expires, the flag is cleared and the controller no longer limits the output current."
+        },
+        {
+          "title": "句 6 · Analog Dimming 核心句（第 11 页）",
+          "en": "Therefore, although a PWM signal is used for brightness dimming, only the LED DC current is modulated. This eliminates the audible noise which often occurs when the LED current is pulsed during PWM dimming.",
+          "breakdown": [
+            "although a PWM signal is used for... = although 引导让步状语从句：『尽管 PWM 信号被用于…』（被动语态）",
+            "only the LED DC current is modulated = 主句被动语态：『只有 LED 直流电流被调制』；only 前置强调范围",
+            "which often occurs... = which 引导非限定性定语从句，补充说明 audible noise：『这种常出现的…噪声』",
+            "when the LED current is pulsed = when 引导时间状语从句（被动）：『当 LED 电流被脉冲化时』",
+            "during PWM dimming = 介词短语作时间状语：『在 PWM 调光期间』"
+          ],
+          "translation": "因此，虽然用的是 PWM 信号来做亮度调光，但被调制的只有 LED 的直流电流。这就消除了 PWM 调光时电流被脉冲化常会产生的可听噪声。",
+          "pattern": "照葫芦画瓢：Although the supply is noisy, only the filtered voltage is fed to the reference pin."
+        }
+      ],
+      "patterns": [
+        "The device integrates a ... FET for driving ... —— 器件集成 + 用途",
+        "When X is exceeded / drops below Y, the device will ... —— 条件触发行为",
+        "... reduces A, but also reduces B —— 权衡取舍（increase / decrease 成对出现）"
+      ],
+      "reading": [
+        {
+          "q": "What is the input voltage range of the TPS61500?",
+          "qCn": "TPS61500 的输入电压范围是多少？",
+          "answer": "2.9 V to 18 V.",
+          "ref": "原文 P3 VIN 引脚"
+        },
+        {
+          "q": "How does the TPS61500 sense the LED current?",
+          "qCn": "TPS61500 如何检测 LED 电流？",
+          "answer": "Through a low-value resistor in series with the LEDs.",
+          "ref": "P9 Overview"
+        },
+        {
+          "q": "At what junction temperature does the thermal shutdown turn off the device?",
+          "qCn": "结温多少时热关断动作？",
+          "answer": "When the typical junction temperature of 160°C is exceeded.",
+          "ref": "P10 Thermal Shutdown"
+        },
+        {
+          "q": "True or False: Floating the DIMC pin configures the device for analog dimming.",
+          "qCn": "判断：DIMC 悬空配置成模拟调光。",
+          "answer": "False. Float this pin for PWM dimming; a capacitor on DIMC configures analog dimming.",
+          "ref": "P3 DIMC pin"
+        },
+        {
+          "q": "What happens when the FB pin is shorted to ground or an LED fails open?",
+          "qCn": "FB 短地或 LED 开路时会怎样？",
+          "answer": "The output voltage can rise to potentially damaging levels, so the OVP pin programs an overvoltage threshold.",
+          "ref": "P11 Overvoltage Protection"
+        }
+      ],
+      "dialogue": [
+        {
+          "speaker": "A",
+          "en": "What's the input range on this LED driver?",
+          "cn": "这颗 LED 驱动的输入范围是多少？",
+          "tip": "input range 重音在 input"
+        },
+        {
+          "speaker": "B",
+          "en": "It takes 2.9 to 18 volts, and it drives up to ten high-brightness LEDs in series.",
+          "cn": "支持 2.9 到 18 伏，最多串联驱动 10 颗高亮 LED。",
+          "tip": "『2.9 to 18 volts』中 to 弱读成 /tə/"
+        },
+        {
+          "speaker": "A",
+          "en": "My LEDs are flickering at low dimming. I think the PWM duty cycle is too low.",
+          "cn": "我的 LED 在低亮度时闪烁，我觉得 PWM 占空比太低了。",
+          "tip": "flicker = 闪烁；duty cycle = 占空比"
+        },
+        {
+          "speaker": "B",
+          "en": "Check DIMC — for PWM dimming leave it floating, or the analog filter won't track the duty cycle.",
+          "cn": "查 DIMC——PWM 调光时要让它悬空，否则模拟滤波器跟不上占空比。",
+          "tip": "leave it floating = 让它悬空"
+        },
+        {
+          "speaker": "A",
+          "en": "Could it be overheating? The board gets pretty hot.",
+          "cn": "会不会是过热？板子挺烫。",
+          "tip": "overheating = 过热"
+        },
+        {
+          "speaker": "B",
+          "en": "Maybe. It shuts down above 160°C and restarts once the junction drops 15 degrees.",
+          "cn": "有可能。160°C 以上关断，结温降 15 度后重启。",
+          "tip": "160°C 读作 one sixty degrees Celsius"
+        },
+        {
+          "speaker": "A",
+          "en": "Good call. I'll add a thermal via and recheck the OVP threshold.",
+          "cn": "说得对。我加个散热过孔，再查一下 OVP 阈值。",
+          "tip": "Good call = 好主意（口语高频）"
+        }
+      ],
+      "dialogueTipsTitle": "口语替换练习（把参数换成你手上的芯片）",
+      "dialogueTemplate": "It takes ____ to ____ volts and drives up to ____ LEDs in series. If the junction exceeds ____°C, the device will ____ and restart after ____°C.",
+      "retell": {
+        "prompt": "合上讲义，用 5 句英文向『同事』介绍 TPS61500，至少用上 4 个本课生词。",
+        "hints": "integrate / regulate / sense / threshold / exceed / dimming",
+        "sample": "The TPS61500 is a high-brightness LED driver from TI. It integrates a 3-A, 40-V switch and can drive up to 10 LEDs in series. It regulates the FB voltage at 200 mV and senses the LED current through a small resistor. It supports both analog and PWM dimming. If the junction temperature exceeds 160°C, an internal thermal shutdown turns the device off."
       },
-      {
-        group: "B 组 · 描述「电路行为 / 保护」的高频词",
-        words: [
-          { word: "threshold", ipa: "/ˈθreʃhoʊld/", pos: "n.", cn: "阈值、门限", en: "the threshold set by the error amplifier output", exCn: "由误差放大器输出设定的阈值" },
-          { word: "exceed", ipa: "/ɪkˈsiːd/", pos: "v.", cn: "超过（温度/限值）", en: "when the typical junction temperature of 160°C is exceeded", exCn: "当典型结温超过 160°C" },
-          { word: "eliminate", ipa: "/ɪˈlɪmɪneɪt/", pos: "v.", cn: "消除、省去", en: "the input inrush current is eliminated", exCn: "输入浪涌电流被消除" },
-          { word: "prevent", ipa: "/prɪˈvent/", pos: "v.", cn: "防止、避免", en: "An undervoltage lockout prevents mis-operation of the device", exCn: "欠压锁定防止器件误操作" },
-          { word: "trigger", ipa: "/ˈtrɪɡər/", pos: "v.", cn: "触发（保护动作）", en: "a VIN dip triggering the UVLO", exCn: "一次 VIN 跌落触发 UVLO" },
-          { word: "clamp", ipa: "/klæmp/", pos: "v.", cn: "钳位、箝制", en: "the voltage at the capacitor clamps the output of the error amplifier", exCn: "电容上的电压钳位误差放大器的输出" },
-          { word: "replenish", ipa: "/rɪˈplenɪʃ/", pos: "v.", cn: "补充、补给", en: "The inductor transfers stored energy to replenish the output capacitor", exCn: "电感转移储存的能量来补充输出电容" },
-          { word: "disable", ipa: "/dɪsˈeɪbl/", pos: "v.", cn: "禁止、关断", en: "a pulldown resistor to disable the device when it is floating", exCn: "一个下拉电阻在悬空时关断器件" }
-        ]
-      },
-      {
-        group: "C 组 · 结构与状态词（读懂句子的 glue）",
-        words: [
-          { word: "built-in", ipa: "/ˌbɪlt ˈɪn/", pos: "adj.", cn: "内置的（芯片内集成）", en: "a built-in soft-start circuit", exCn: "一个内置软启动电路" },
-          { word: "internal", ipa: "/ɪnˈtɜːrnl/", pos: "adj.", cn: "内部的", en: "an internal bias current charges a capacitor", exCn: "一个内部偏置电流给电容充电" },
-          { word: "external", ipa: "/ɪkˈstɜːrnl/", pos: "adj.", cn: "外部的（外接元件）", en: "an external resistor divider", exCn: "一个外接电阻分压器" },
-          { word: "float", ipa: "/floʊt/", pos: "v.", cn: "悬空（引脚不接）", en: "Float this pin for PWM dimming", exCn: "将该引脚悬空以使用 PWM 调光" },
-          { word: "series", ipa: "/ˈsɪriːz/", pos: "n.", cn: "串联", en: "high-brightness LEDs in series", exCn: "串联的高亮度 LED" },
-          { word: "proportional", ipa: "/prəˈpɔːrʃənl/", pos: "adj.", cn: "成比例的", en: "scaled proportional to the external PWM signal's duty cycle", exCn: "与外部 PWM 信号占空比成比例地缩放" },
-          { word: "audible", ipa: "/ˈɔːdəbl/", pos: "adj.", cn: "可听见的", en: "eliminates the audible noise", exCn: "消除可听噪声" },
-          { word: "mis-operation", ipa: "/ˌmɪs ˌɒpəˈreɪʃn/", pos: "n.", cn: "误操作、误动作", en: "prevents mis-operation of the device", exCn: "防止器件误操作" }
-        ]
-      },
-      {
-        group: "D 组 · 引脚 / 功能名词（Pin Description 专用）",
-        words: [
-          { word: "VIN", ipa: "Voltage Input", pos: "n.", cn: "电源输入", en: "The input pin to the IC. Connect VIN to a supply voltage between 2.9 V and 18 V", exCn: "IC 输入引脚，接 2.9V 到 18V 的电源电压" },
-          { word: "FB", ipa: "Feedback", pos: "n.", cn: "反馈", en: "Feedback pin for positive voltage regulation. A resistor connects to this pin to program LED current", exCn: "正电压调节的反馈引脚，接电阻设定 LED 电流" },
-          { word: "EN", ipa: "Enable", pos: "n.", cn: "使能", en: "Enable pin. When the voltage of this pin falls below the enable threshold for more than 10 ms, the IC turns off", exCn: "使能引脚，电压低于阈值超过 10ms 则关断" },
-          { word: "DIMC", ipa: "Dimming Control", pos: "n.", cn: "调光控制", en: "Analog and PWM dimming method option pin. Float this pin for PWM dimming", exCn: "模拟/PWM 调光选择引脚，悬空为 PWM 调光" },
-          { word: "OVP", ipa: "Overvoltage Protection", pos: "n.", cn: "过压保护", en: "Overvoltage protection for LED driver. The voltage is 1.229 V", exCn: "LED 驱动过压保护，电压为 1.229V" },
-          { word: "SS", ipa: "Soft Start", pos: "n.", cn: "软启动", en: "Soft start programming pin. A capacitor between the SS pin and GND pin programs soft-start timing", exCn: "软启动设定引脚，SS 与 GND 间电容设定时序" },
-          { word: "SW", ipa: "Switch Node", pos: "n.", cn: "开关节点", en: "This is the switching node of the IC. Connect SW to the switched side of the inductor", exCn: "IC 的开关节点，接到电感开关侧" },
-          { word: "COMP", ipa: "Compensation", pos: "n.", cn: "补偿", en: "Output of the transconductance error amplifier. An external RC network is connected to this pin", exCn: "跨导误差放大器输出，接外部 RC 网络" }
-        ]
-      }
-    ],
-
-    affixNote: "词汇规律：注意 -age（名词：voltage / leakage）、-tion（名词：regulation / protection / operation）、mis-（错：mis-operation）、re-（再：restart / recheck）。认识词缀，能猜出一串新词。",
-
-    sentences: [
-      {
-        title: "句 1 · Overview（第 9 页）",
-        en: "The TPS61500 integrates a 3-A, 40-V low side switch FET for driving up to 10 high-brightness LEDs in series. The device regulates the FB pin voltage at 200 mV with current mode pulse width modulation (PWM) control, and the LED current is sensed through a low-value resistor in series with LEDs.",
-        breakdown: [
-          "integrates a ... FET = 谓语动词 integrate + 宾语：『集成了一颗…场效应管』",
-          "for driving up to 10 LEDs = for + 动名词，表用途：『用于驱动最多 10 颗 LED』",
-          "in series = 串联（对比：in parallel 并联）",
-          "regulates the FB pin voltage at 200 mV = regulate A at B：『把 A 调节到 B』",
-          "with current mode PWM control = with 短语表方式：『用电流模式 PWM 控制』",
-          "is sensed through a low-value resistor = 被动语态：『通过低阻值电阻被检测』"
-        ],
-        translation: "TPS61500 集成了一颗 3A、40V 的低边开关 FET，可串联驱动最多 10 颗高亮度 LED。该器件用电流模式 PWM 控制把 FB 引脚电压调节在 200mV，LED 电流则通过一颗与 LED 串联的低阻值电阻来检测。",
-        pattern: "照葫芦画瓢：The chip drives up to 8 LEDs in series. The current is sensed through a 0.1-ohm resistor."
-      },
-      {
-        title: "句 2 · Soft Start（第 10 页）",
-        en: "The TPS61500 has a built-in soft-start circuit that significantly reduces the start-up current spike and output voltage overshoot. When the device is enabled, an internal bias current (typically 6 μA) charges a capacitor (C3) on the SS pin. The voltage at the capacitor clamps the output of the internal error amplifier that determines the duty cycle of PWM control, thereby the input inrush current is eliminated.",
-        breakdown: [
-          "a built-in soft-start circuit that reduces... = that 引导定语从句，修饰 circuit",
-          "When the device is enabled = 时间状语从句（被动）：『当器件被使能时』",
-          "charges a capacitor = 给电容充电",
-          "clamps the output of ... = 钳位…的输出",
-          "thereby ... is eliminated = thereby + 被动：『由此…被消除』（书面语高频连接词）"
-        ],
-        translation: "TPS61500 内置软启动电路，显著减小启动电流尖峰和输出电压过冲。器件使能后，一个内部偏置电流（典型 6μA）给 SS 引脚上的电容（C3）充电。电容上的电压钳位内部误差放大器的输出（该输出决定 PWM 的占空比），从而消除输入浪涌电流。",
-        pattern: "照葫芦画瓢：When the capacitor reaches 1.8 V, the soft-start cycle is completed and the input inrush current is eliminated."
-      },
-      {
-        title: "句 3 · Thermal Shutdown（第 10 页）",
-        en: "An internal thermal shutdown turns off the device when the typical junction temperature of 160°C is exceeded. The device restarts when the junction temperature drops by 15°C.",
-        breakdown: [
-          "turns off the device = 关断器件（turn off = 关闭）",
-          "when ... is exceeded = 时间状语从句（被动）：『当…被超过时』",
-          "junction temperature = 结温（芯片 PN 结温度）",
-          "drops by 15°C = 下降了 15°C（drop by 表降幅；drop to 表降到）"
-        ],
-        translation: "当典型结温超过 160°C 时，内部热关断会关断器件。当结温下降 15°C 后，器件重新启动。",
-        pattern: "照葫芦画瓢：The device shuts down when the temperature exceeds the limit, and restarts once it drops by 20°C."
-      }
-    ],
-
-    patterns: [
-      "The device integrates a ... FET for driving ... —— 器件集成 + 用途",
-      "When X is exceeded / drops below Y, the device will ... —— 条件触发行为",
-      "... reduces A, but also reduces B —— 权衡取舍（increase / decrease 成对出现）"
-    ],
-
-    reading: [
-      { q: "What is the input voltage range of the TPS61500?", qCn: "TPS61500 的输入电压范围是多少？", answer: "2.9 V to 18 V.", ref: "原文 P3 VIN 引脚" },
-      { q: "How does the TPS61500 sense the LED current?", qCn: "TPS61500 如何检测 LED 电流？", answer: "Through a low-value resistor in series with the LEDs.", ref: "P9 Overview" },
-      { q: "At what junction temperature does the thermal shutdown turn off the device?", qCn: "结温多少时热关断动作？", answer: "When the typical junction temperature of 160°C is exceeded.", ref: "P10 Thermal Shutdown" },
-      { q: "True or False: Floating the DIMC pin configures the device for analog dimming.", qCn: "判断：DIMC 悬空配置成模拟调光。", answer: "False. Float this pin for PWM dimming; a capacitor on DIMC configures analog dimming.", ref: "P3 DIMC pin" },
-      { q: "What happens when the FB pin is shorted to ground or an LED fails open?", qCn: "FB 短地或 LED 开路时会怎样？", answer: "The output voltage can rise to potentially damaging levels, so the OVP pin programs an overvoltage threshold.", ref: "P11 Overvoltage Protection" }
-    ],
-
-    dialogue: [
-      { speaker: "A", en: "What's the input range on this LED driver?", cn: "这颗 LED 驱动的输入范围是多少？", tip: "input range 重音在 input" },
-      { speaker: "B", en: "It takes 2.9 to 18 volts, and it drives up to ten high-brightness LEDs in series.", cn: "支持 2.9 到 18 伏，最多串联驱动 10 颗高亮 LED。", tip: "『2.9 to 18 volts』中 to 弱读成 /tə/" },
-      { speaker: "A", en: "My LEDs are flickering at low dimming. I think the PWM duty cycle is too low.", cn: "我的 LED 在低亮度时闪烁，我觉得 PWM 占空比太低了。", tip: "flicker = 闪烁；duty cycle = 占空比" },
-      { speaker: "B", en: "Check DIMC — for PWM dimming leave it floating, or the analog filter won't track the duty cycle.", cn: "查 DIMC——PWM 调光时要让它悬空，否则模拟滤波器跟不上占空比。", tip: "leave it floating = 让它悬空" },
-      { speaker: "A", en: "Could it be overheating? The board gets pretty hot.", cn: "会不会是过热？板子挺烫。", tip: "overheating = 过热" },
-      { speaker: "B", en: "Maybe. It shuts down above 160°C and restarts once the junction drops 15 degrees.", cn: "有可能。160°C 以上关断，结温降 15 度后重启。", tip: "160°C 读作 one sixty degrees Celsius" },
-      { speaker: "A", en: "Good call. I'll add a thermal via and recheck the OVP threshold.", cn: "说得对。我加个散热过孔，再查一下 OVP 阈值。", tip: "Good call = 好主意（口语高频）" }
-    ],
-
-    dialogueTipsTitle: "口语替换练习（把参数换成你手上的芯片）",
-    dialogueTemplate: "It takes ____ to ____ volts and drives up to ____ LEDs in series. If the junction exceeds ____°C, the device will ____ and restart after ____°C.",
-
-    retell: {
-      prompt: "合上讲义，用 5 句英文向『同事』介绍 TPS61500，至少用上 4 个本课生词。",
-      hints: "integrate / regulate / sense / threshold / exceed / dimming",
-      sample: "The TPS61500 is a high-brightness LED driver from TI. It integrates a 3-A, 40-V switch and can drive up to 10 LEDs in series. It regulates the FB voltage at 200 mV and senses the LED current through a small resistor. It supports both analog and PWM dimming. If the junction temperature exceeds 160°C, an internal thermal shutdown turns the device off."
-    },
-
-    checklist: [
-      "我能用英文说出 5 个以上 LED 驱动领域生词",
-      "我能看懂 \"When X exceeds Y, the device will...\" 这类句子",
-      "我能用 in series 和 proportional to 各造一句",
-      "我能跟读对话框并替换参数复述",
-      "我能用 5 句英文介绍一颗 LED 驱动芯片"
-    ]
-  }
-];
+      "checklist": [
+        "我能用英文说出 5 个以上 LED 驱动领域生词",
+        "我能看懂 \"When X exceeds Y, the device will...\" 这类句子",
+        "我能用 in series 和 proportional to 各造一句",
+        "我能跟读对话框并替换参数复述",
+        "我能用 5 句英文介绍一颗 LED 驱动芯片"
+      ],
+      "passages": [
+        {
+          "title": "Overview 段落精读（第 9 页）",
+          "source": "TPS61500 Datasheet, Overview section",
+          "en": "The PWM control circuitry turns on the switch at the beginning of each switching cycle. The input voltage is applied across the inductor and stores the energy as inductor current ramps up. During this portion of the switching cycle, the load current is provided by the output capacitor. When the inductor current rises to the threshold set by the error amplifier output, the power switch turns off and the external Schottky diode is forward biased. The inductor transfers stored energy to replenish the output capacitor and supply the load current. This operation repeats each switching cycle. As shown in the block diagram, the duty cycle of the converter is determined by the PWM control comparator which compares the error amplifier output and the current signal.",
+          "cn": "PWM 控制电路在每个开关周期开始时导通开关。输入电压加在电感两端，随着电感电流上升而把能量储存起来。在开关周期的这一阶段，负载电流由输出电容提供。当电感电流上升到误差放大器输出所设定的阈值时，功率开关关断，外部肖特基二极管正向导通。电感把储存的能量转移出去，以补充输出电容并向负载供电。这一过程在每个开关周期重复一次。如框图所示，转换器的占空比由 PWM 控制比较器决定，该比较器把误差放大器输出与电流信号进行比较。",
+          "notes": [
+            {
+              "en": "The PWM control circuitry turns on the switch at the beginning of each switching cycle.",
+              "cn": "PWM 控制电路在每个开关周期开始时导通开关。",
+              "tip": "at the beginning of = 在…开始时；circuitry 是集合名词，谓语用单数 turns。turn on 的宾语是 the switch。"
+            },
+            {
+              "en": "The input voltage is applied across the inductor and stores the energy as inductor current ramps up.",
+              "cn": "输入电压加在电感两端，随着电感电流上升而把能量储存起来。",
+              "tip": "is applied across = 被施加在…两端（被动 + across）；as 引导时间状语从句，这里译作『随着』。"
+            },
+            {
+              "en": "During this portion of the switching cycle, the load current is provided by the output capacitor.",
+              "cn": "在开关周期的这一阶段，负载电流由输出电容提供。",
+              "tip": "During 引出时间状语；is provided by 是被动语态，说明书常把『提供电流的元件』放在 by 后面。"
+            },
+            {
+              "en": "When the inductor current rises to the threshold set by the error amplifier output, the power switch turns off and the external Schottky diode is forward biased.",
+              "cn": "当电感电流上升到误差放大器输出所设定的阈值时，功率开关关断，外部肖特基二极管正向导通。",
+              "tip": "set by... 是过去分词短语作后置定语修饰 threshold（= which is set by...）；forward biased 是电子学固定说法『正向偏置/导通』。"
+            },
+            {
+              "en": "The inductor transfers stored energy to replenish the output capacitor and supply the load current.",
+              "cn": "电感转移储存的能量，以补充输出电容并向负载供电。",
+              "tip": "stored 为过去分词作定语（储存好的）；to replenish and (to) supply 是并列不定式作目的状语，第二个 to 常省略。"
+            },
+            {
+              "en": "This operation repeats each switching cycle.",
+              "cn": "这一过程在每个开关周期重复一次。",
+              "tip": "each 作形容词直接修饰 switching cycle，中间不加介词；repeat 在这里是不及物动词。"
+            },
+            {
+              "en": "As shown in the block diagram, the duty cycle of the converter is determined by the PWM control comparator which compares the error amplifier output and the current signal.",
+              "cn": "如框图所示，转换器的占空比由 PWM 控制比较器决定，该比较器把误差放大器输出与电流信号进行比较。",
+              "tip": "As shown in... 是引用图表的常见分词结构（= As it is shown in...）；which 引导非限定性定语从句，补充说明 comparator。"
+            }
+          ]
+        },
+        {
+          "title": "Soft Start 段落精读（第 10 页）",
+          "source": "TPS61500 Datasheet, Soft Start section (Section 7.3.2)",
+          "en": "The TPS61500 has a built-in soft start circuit which significantly reduces the start-up current spike and output voltage overshoot. When the IC is enabled, an internal bias current (6-μA typically) charges a capacitor (C3) on the SS pin. The voltage at the capacitor clamps the output of the internal error amplifier that determines the duty cycle of PWM control, thereby the input inrush current is eliminated. Once the capacitor reaches 1.8 V, the soft start cycle is completed and the soft start voltage no longer clamps the error amplifier output. Refer to Figure 14 and Figure 10 for the soft start waveform. A 47-nF capacitor eliminates the output overshoot and reduces the peak inductor current for most applications. When the EN is pulled low for 10-ms, the IC enters shutdown and the SS capacitor discharges through a 5-kΩ resistor for the next soft start.",
+          "cn": "TPS61500 内置软启动电路，可显著减小启动电流尖峰和输出电压过冲。当 IC 被使能时，一个内部偏置电流（典型值 6μA）给 SS 引脚上的电容（C3）充电。电容上的电压钳位内部误差放大器的输出，该输出决定 PWM 控制的占空比，从而消除输入浪涌电流。一旦电容电压达到 1.8V，软启动周期即告完成，软启动电压不再钳位误差放大器的输出。软启动波形请参见图 14 和图 10。对大多数应用，一颗 47nF 电容即可消除输出过冲并降低电感峰值电流。当 EN 被拉低 10ms 时，IC 进入关断状态，SS 电容通过一个 5kΩ 电阻放电，为下一次软启动做准备。",
+          "notes": [
+            {
+              "en": "The TPS61500 has a built-in soft start circuit which significantly reduces the start-up current spike and output voltage overshoot.",
+              "cn": "TPS61500 内置软启动电路，可显著减小启动电流尖峰和输出电压过冲。",
+              "tip": "built-in 是 built + in 构成的复合形容词，作前置定语；which 引导定语从句修饰 circuit。"
+            },
+            {
+              "en": "When the IC is enabled, an internal bias current (6-μA typically) charges a capacitor (C3) on the SS pin.",
+              "cn": "当 IC 被使能时，一个内部偏置电流（典型值 6μA）给 SS 引脚上的电容（C3）充电。",
+              "tip": "is enabled 是被动语态，主语是 IC；charges 的主语才是 current。括号里的插入语读时可稍停顿。"
+            },
+            {
+              "en": "The voltage at the capacitor clamps the output of the internal error amplifier that determines the duty cycle of PWM control, thereby the input inrush current is eliminated.",
+              "cn": "电容上的电压钳位内部误差放大器的输出，该输出决定 PWM 控制的占空比，从而消除输入浪涌电流。",
+              "tip": "that 引导定语从句修饰 error amplifier；thereby 是书面连接副词，意为『由此』，后面接完整句子（这里是被动 is eliminated）。"
+            },
+            {
+              "en": "Once the capacitor reaches 1.8 V, the soft start cycle is completed and the soft start voltage no longer clamps the error amplifier output.",
+              "cn": "一旦电容电压达到 1.8V，软启动周期即告完成，软启动电压不再钳位误差放大器的输出。",
+              "tip": "Once = 『一旦…就』，比 when 更强调条件；no longer 要放在实义动词 clamps 之前。"
+            },
+            {
+              "en": "Refer to Figure 14 and Figure 10 for the soft start waveform.",
+              "cn": "软启动波形请参见图 14 和图 10。",
+              "tip": "Refer to... for... 是手册常见的『参见…了解…』句型；Refer 用动词原形开头，是祈使句。"
+            },
+            {
+              "en": "A 47-nF capacitor eliminates the output overshoot and reduces the peak inductor current for most applications.",
+              "cn": "对大多数应用，一颗 47nF 电容即可消除输出过冲并降低电感峰值电流。",
+              "tip": "eliminates A and reduces B 是并列谓语，共享主语 A 47-nF capacitor；for most applications 限定适用范围。"
+            },
+            {
+              "en": "When the EN is pulled low for 10-ms, the IC enters shutdown and the SS capacitor discharges through a 5-kΩ resistor for the next soft start.",
+              "cn": "当 EN 被拉低 10ms 时，IC 进入关断状态，SS 电容通过一个 5kΩ 电阻放电，为下一次软启动做准备。",
+              "tip": "is pulled low 是被动（『被拉低』）；for the next soft start 表目的，译为『为下一次软启动』。"
+            }
+          ]
+        }
+      ],
+      "grammar": [
+        {
+          "title": "语法一 · 分词作状语与分词短语（Participles / Participial Phrases）",
+          "intro": "规格书为了紧凑，常把从句压缩成分词结构：句首的 As shown... / Once completed... 修饰整句，名词后面的 stored energy / oscillation associated with... 修饰那个名词。看懂分词，等于把长句自动拆成短句，阅读速度会明显提升。分词只有两种形式：-ing 表主动或正在进行，-ed 表被动或已完成。",
+          "examples": [
+            {
+              "en": "As shown in the block diagram, the duty cycle of the converter is determined by the PWM control comparator which compares the error amplifier output and the current signal.",
+              "cn": "如框图所示，转换器的占空比由 PWM 控制比较器决定，该比较器比较误差放大器输出与电流信号。",
+              "note": "As shown in... 是过去分词短语作状语，修饰整句，等于 As it is shown in...；翻译时常处理成『如…所示』。"
+            },
+            {
+              "en": "The undervoltage lockout threshold is set below minimum operating voltage of 2.9 V to avoid any transient VIN dip triggering the UVLO and causing the device to reset.",
+              "cn": "欠压锁定阈值设在最低工作电压 2.9V 以下，以避免任何瞬态 VIN 跌落触发 UVLO 并使器件复位。",
+              "note": "triggering 和 causing 是两个现在分词，说明 VIN dip 带来的后果，相当于 which would trigger... and cause...。"
+            },
+            {
+              "en": "The inductor transfers stored energy to replenish the output capacitor and supply the load current.",
+              "cn": "电感转移储存的能量，以补充输出电容并向负载供电。",
+              "note": "stored 是过去分词作前置定语，等于 energy that is stored；分词比定语从句短，是规格书偏好的写法。"
+            }
+          ],
+          "tip": "看到逗号隔开的 -ed/-ing 结构，先问『它修饰谁』：句首通常修饰整句话，紧贴名词的通常修饰该名词；翻译时把它还原成『（which is）+ 过去分词』或『从而/正在…』。"
+        },
+        {
+          "title": "语法二 · 目的状语与结果状语（in order to / thereby / so that / therefore）",
+          "intro": "规格书里除了『做了什么』，更要讲清『为什么做』和『带来的结果』。目的常用 to do / in order to（为了…），结果常用 thereby / therefore（由此、因此）。前者回答 why，后者回答 what happens next；分清这两类信号词，因果链就不会读反。",
+          "examples": [
+            {
+              "en": "An external compensation network is connected to the COMP pin to optimize the feedback loop for stability and transient response.",
+              "cn": "一个外部补偿网络接到 COMP 引脚，以优化反馈环路的稳定性和瞬态响应。",
+              "note": "to optimize 是不定式作目的状语：『接上去是为了优化』；也可写成 in order to optimize，语气更正式。"
+            },
+            {
+              "en": "The voltage at the capacitor clamps the output of the internal error amplifier that determines the duty cycle of PWM control, thereby the input inrush current is eliminated.",
+              "cn": "电容上的电压钳位内部误差放大器的输出，该输出决定 PWM 控制的占空比，从而消除输入浪涌电流。",
+              "note": "thereby = by that means，『由此』，后面接完整句子，这里接被动语态 is eliminated，表示前述动作的结果。"
+            },
+            {
+              "en": "Therefore, although a PWM signal is used for brightness dimming, only the LED DC current is modulated.",
+              "cn": "因此，虽然用的是 PWM 信号来做亮度调光，但被调制的只有 LED 的直流电流。",
+              "note": "therefore 是连接副词，放在句首用逗号隔开，意为『因此』；它连接的是前后两句的逻辑，不是从句内部。"
+            }
+          ],
+          "tip": "读到 to optimize / to avoid 就问『为了什么』；读到 thereby / therefore 就问『带来了什么结果』。把这两类词圈出来，一段规格书的逻辑链就清楚了。"
+        }
+      ]
+    }
+  ];
 
 </script>
 <script>
@@ -673,7 +1683,7 @@ if(state.hiddenIssues[curIssue]){ const vis = ISSUES.findIndex((_,i)=>!state.hid
 /* ============ TTS 朗读 ============ */
 state.voiceName = state.voiceName || "";   // 记住用户选的语音名；空=自动
 // 预生成自然语音(edge-tts en-US-AriaNeural)：文本 -> audio/<hash>.mp3
-const AUDIO_MAP = {"convert":"31168275dcaa.mp3","a step-down DC-DC converter":"6dd29d08e1de.mp3","regulate":"15d3db1f0600.mp3","the regulated output voltage is adjustable":"26c36bab0e7d.mp3","deliver":"45a691469b88.mp3","while delivering up to 3.5A of output current":"c65b3fc106f1.mp3","adjust":"3b7770f7743e.mp3","the output voltage is adjustable from 0.6V to 3.3V":"da887f90c9a5.mp3","support":"434990c8a25d.mp3","can support the input voltage range from 2.8V to 5.5V":"93ef416adc6a.mp3","track":"368cc7b17925.mp3","VFB voltage will track the internal ramp voltage":"09b0f09a3d21.mp3","threshold":"f0598264a691.mp3","lower than threshold voltage 0.2V":"57fda2e285df.mp3","enable":"208f156d4a80.mp3","a logic-high enables the converter":"70e1df5e706f.mp3","shut down":"c1ef464daca7.mp3","forces the IC into shutdown mode":"9e488a5d8340.mp3","trigger":"c7d08e09a44d.mp3","the OCP will be triggered":"04f22368f3ab.mp3","exceed":"74af29db4c51.mp3","when the junction temperature exceeds 140°C":"b6461b21043b.mp3","sense":"f5743daa1b0c.mp3","the sensed valley inductor current":"5170c6fa3b9b.mp3","eliminate":"78a830428704.mp3","eliminate the need for an external Schottky diode":"ecb07f3f7c3a.mp3","optimize":"c14f7a753888.mp3","transient response to be optimized over a wide range of loads":"8d6873e32a30.mp3","internal":"d1efad72dc5b.mp3","the internal synchronous low on-resistance power switches":"24b90720f12e.mp3","external":"6a21b6995a06.mp3","via an external resistive divider":"89eadf058a2b.mp3","typical":"0b5e9ab9571b.mp3","The typical soft-start time is 2ms":"b829b7153293.mp3","available":"e4894ca167b0.mp3","The available input voltage range is from 2.8V to 5.5V":"16d611474af4.mp3","compliant":"0fbb03c7ab3a.mp3","RoHS compliant and Halogen Free":"65517fa6a5fb.mp3","hysteresis":"36a9c755c664.mp3","decreases below the hysteresis of 20°C":"9e8feb7cc1ba.mp3","reinstate":"4788c8ba13d6.mp3","the device reinstates the power up sequence":"b020cd73a2b4.mp3","VIN":"e37057717cdf.mp3","Supply voltage for internal control circuit":"dd864d38e9ae.mp3","FB":"30781f1fc2f9.mp3","Feedback input. This pin used to set the output voltage":"fe09a94a6dd1.mp3","EN":"aa85f1840e28.mp3","Enable control input. A logic-high enables the converter":"c0b652a3d3bd.mp3","PGOOD":"81457cf3c957.mp3","Power good indicator, pulled to high when FB is within 10%":"be69b0231ba3.mp3","GND":"eec5ca16eb7a.mp3","Power ground and analog ground":"603f3dbfa565.mp3","ripple":"2a263b152b6d.mp3","output voltage ripple":"a1946dd863a3.mp3","divider":"8d2495ce8108.mp3","an external resistive divider":"aaa4c6f76aad.mp3","The RT8086B is a high efficiency, synchronous step-down DC-DC converter. The available input voltage range is from 2.8V to 5.5V and the regulated output voltage is adjustable from 0.6V to 3.3V while delivering up to 3.5A of output current.":"493956b8c682.mp3","The XXX is a low-power wireless sensor. The supply voltage is from 1.8V to 3.6V, while consuming only 5µA in sleep mode.":"cf1b73c3eadf.mp3","When the load current increases, it causes a drop in the feedback voltage relative to the reference, then the COMP voltage rises to allow higher inductor current to match the load current.":"af258fe26314.mp3","When the temperature rises, it causes an increase in leakage current, then the controller reduces the output to protect the device.":"514674183db8.mp3","Once the die temperature decreases below the hysteresis of 20°C, the device reinstates the power up sequence.":"b50a45751350.mp3","Once the voltage returns within the normal range, the flag is cleared automatically.":"86de4c0aa58f.mp3","The device is a ... converter that supports ... —— 器件分类 + 能力":"ea8bcb8a0d66.mp3","When X exceeds / drops below Y, the IC will ... —— 条件触发行为":"f729161816de.mp3","... is adjustable from A to B while delivering up to C —— 参数范围 + 伴随能力":"07e068b34a74.mp3","What is the input voltage range of the RT8086B?":"77624b355e48.mp3","2.8V to 5.5V.":"be4eb197dd31.mp3","Why does the internal synchronous switch eliminate the need for an external Schottky diode?":"3e4a94d7e4ae.mp3","Because the internal low on-resistance power switches increase efficiency, so no external Schottky diode is needed.":"0446ba33eb39.mp3","According to 'Over-Current Protection', at what current is the OCP triggered?":"7102b0ab54ce.mp3","4.5A (min.) — the sensed valley inductor current over the current limit threshold.":"d936cfc3eb92.mp3","True or False: When EN is logic-low, the converter keeps running at full power.":"a51009d2810a.mp3","False. A logic-low forces the IC into shutdown mode.":"944849fafa6d.mp3","In your own words, describe what happens when the junction temperature exceeds 140°C.":"f0c2bd582f3e.mp3","The thermal shutdown forces the device to stop switching; it only restarts once the die falls 20°C below the trip point.":"84641cdb8ce3.mp3","What's the input range on this chip?":"0ef950e779ea.mp3","It supports 2.8 to 5.5 volts, and the output is adjustable from 0.6 to 3.3.":"9a0e5521dd07.mp3","Mine's dropping out under load. I think the feedback is sagging.":"c2cde1ddf0fe.mp3","Check FB — if VFB drops below 0.2V, the UV comparator trips and shuts the high-side MOSFET off.":"d04b01dbde43.mp3","Could it be thermal? It's pretty hot.":"a5519061a0ec.mp3","Maybe. The device stops switching above 140°C and only reinstates the sequence once it cools 20 degrees.":"cff849df91c7.mp3","Good call. I'll add more copper and recheck the threshold.":"08d30572af15.mp3","What's the input range on this chip? It supports 2.8 to 5.5 volts, and the output is adjustable from 0.6 to 3.3. Mine's dropping out under load. I think the feedback is sagging. Check FB — if VFB drops below 0.2V, the UV comparator trips and shuts the high-side MOSFET off. Could it be thermal? It's pretty hot. Maybe. The device stops switching above 140°C and only reinstates the sequence once it cools 20 degrees. Good call. I'll add more copper and recheck the threshold.":"99c2c095acb6.mp3","The RT8086B is a synchronous step-down converter from Richtek. Its output is adjustable from 0.6V to 3.3V and it can deliver up to 3.5A. It has internal switches, so no external diode is needed. If the feedback voltage drops below a threshold, the protection will trigger and the chip shuts down. It also stops switching when it gets too hot.":"1f2455e8744b.mp3","... reduces A, but also reduces B —— 权衡取舍（increase / decrease 成对出现）":"180b63897060.mp3","2.9 V to 18 V.":"e90f4aa996de.mp3","An internal thermal shutdown turns off the device when the typical junction temperature of 160°C is exceeded. The device restarts when the junction temperature drops by 15°C.":"ce0f930c2552.mp3","An undervoltage lockout prevents mis-operation of the device":"e4a4b9023d71.mp3","Analog and PWM dimming method option pin. Float this pin for PWM dimming":"374005e6dc69.mp3","At what junction temperature does the thermal shutdown turn off the device?":"4e0046667b56.mp3","COMP":"85a1cdddc59c.mp3","Check DIMC — for PWM dimming leave it floating, or the analog filter won't track the duty cycle.":"cbf7daaf2dbc.mp3","Could it be overheating? The board gets pretty hot.":"bb298fdb25f9.mp3","DIMC":"ce9c5da8396d.mp3","Enable pin. When the voltage of this pin falls below the enable threshold for more than 10 ms, the IC turns off":"7bbc9ba431ec.mp3","False. Float this pin for PWM dimming; a capacitor on DIMC configures analog dimming.":"24f0ac549248.mp3","Feedback pin for positive voltage regulation. A resistor connects to this pin to program LED current":"96dfffc97683.mp3","Float this pin for PWM dimming":"e6c7f197fabe.mp3","Good call. I'll add a thermal via and recheck the OVP threshold.":"e125be9c034e.mp3","How does the TPS61500 sense the LED current?":"874c814c6ec5.mp3","It takes 2.9 to 18 volts, and it drives up to ten high-brightness LEDs in series.":"515332964780.mp3","It takes ____ to ____ volts and drives up to ____ LEDs in series. If the junction exceeds ____°C, the device will ____ and restart after ____°C.":"d2855e0f850c.mp3","Maybe. It shuts down above 160°C and restarts once the junction drops 15 degrees.":"858c5b1ae92b.mp3","My LEDs are flickering at low dimming. I think the PWM duty cycle is too low.":"30a6ac0af2aa.mp3","OVP":"902c2c7d3016.mp3","Output of the transconductance error amplifier. An external RC network is connected to this pin":"86bdbc7157da.mp3","Overvoltage protection for LED driver. The voltage is 1.229 V":"95bffb0b1da2.mp3","SS":"d53aeb78abc8.mp3","SW":"6f56aa4e2561.mp3","Soft start programming pin. A capacitor between the SS pin and GND pin programs soft-start timing":"e8a0fc71458a.mp3","The TPS61500 has a built-in soft-start circuit that significantly reduces the start-up current spike and output voltage overshoot. When the device is enabled, an internal bias current (typically 6 μA) charges a capacitor (C3) on the SS pin. The voltage at the capacitor clamps the output of the internal error amplifier that determines the duty cycle of PWM control, thereby the input inrush current is eliminated.":"8c4844566b71.mp3","The TPS61500 integrates a 3-A, 40-V low side switch FET":"a9910fea52dd.mp3","The TPS61500 integrates a 3-A, 40-V low side switch FET for driving up to 10 high-brightness LEDs in series. The device regulates the FB pin voltage at 200 mV with current mode pulse width modulation (PWM) control, and the LED current is sensed through a low-value resistor in series with LEDs.":"1aff8873203b.mp3","The TPS61500 is a high-brightness LED driver from TI. It integrates a 3-A, 40-V switch and can drive up to 10 LEDs in series. It regulates the FB voltage at 200 mV and senses the LED current through a small resistor. It supports both analog and PWM dimming. If the junction temperature exceeds 160°C, an internal thermal shutdown turns the device off.":"ae6a17f71150.mp3","The device integrates a ... FET for driving ... —— 器件集成 + 用途":"cc004fc1c3ce.mp3","The device regulates the FB pin voltage at 200 mV":"1cc3f97ac242.mp3","The inductor transfers stored energy to replenish the output capacitor":"a5673ee163ae.mp3","The input pin to the IC. Connect VIN to a supply voltage between 2.9 V and 18 V":"fddf78456449.mp3","The output voltage can rise to potentially damaging levels, so the OVP pin programs an overvoltage threshold.":"dec6e721ac25.mp3","This is the switching node of the IC. Connect SW to the switched side of the inductor":"08541be0d4ed.mp3","Through a low-value resistor in series with the LEDs.":"74a42d43c56a.mp3","True or False: Floating the DIMC pin configures the device for analog dimming.":"7d0992f8c049.mp3","What happens when the FB pin is shorted to ground or an LED fails open?":"71dbe99dd921.mp3","What is the input voltage range of the TPS61500?":"6b424622fc4f.mp3","What's the input range on this LED driver?":"fdf8d1993019.mp3","What's the input range on this LED driver? It takes 2.9 to 18 volts, and it drives up to ten high-brightness LEDs in series. My LEDs are flickering at low dimming. I think the PWM duty cycle is too low. Check DIMC — for PWM dimming leave it floating, or the analog filter won't track the duty cycle. Could it be overheating? The board gets pretty hot. Maybe. It shuts down above 160°C and restarts once the junction drops 15 degrees. Good call. I'll add a thermal via and recheck the OVP threshold.":"fd1cfd05e61f.mp3","When X is exceeded / drops below Y, the device will ... —— 条件触发行为":"5bacbad1a087.mp3","When the typical junction temperature of 160°C is exceeded.":"2ce7900cd8c6.mp3","a built-in soft-start circuit":"88f997561a0a.mp3","a pulldown resistor to disable the device when it is floating":"ec3ab17983a6.mp3","a resistor connects to this pin to program LED current":"b5f131bd6e58.mp3","an external resistor divider":"bbccb6e8cb1d.mp3","an internal bias current charges a capacitor":"7f4e86d4b9ea.mp3","audible":"aa3b3b698347.mp3","built-in":"7fd5144c552f.mp3","clamp":"a597a055c00d.mp3","disable":"0aaa87422396.mp3","drive":"4aa1e7414849.mp3","eliminates the audible noise":"1b32540b093c.mp3","float":"546ade640b6e.mp3","for driving up to 10 high-brightness LEDs in series":"8df4f3720d97.mp3","high-brightness LEDs in series":"77c33b6db49a.mp3","integrate":"4e4aaf3fee16.mp3","mis-operation":"c6f87d8188b7.mp3","prevent":"9b0c41a084ce.mp3","prevents mis-operation of the device":"bb4633fbd753.mp3","program":"a9c449d4fa44.mp3","proportional":"ccad6422bcc4.mp3","reduce":"a6d0c789b244.mp3","replenish":"51bb08f65329.mp3","scaled proportional to the external PWM signal's duty cycle":"955103dcb6a1.mp3","series":"bef99584217a.mp3","significantly reduces the start-up current spike":"6215ba9e260e.mp3","the LED current is sensed through a low-value resistor":"118df96e3500.mp3","the input inrush current is eliminated":"8865b59ee7c1.mp3","the threshold set by the error amplifier output":"60ec240d0bf4.mp3","the voltage at the capacitor clamps the output of the error amplifier":"37683ce92d19.mp3","when the typical junction temperature of 160°C is exceeded":"97ee64b99223.mp3","照葫芦画瓢：The chip drives up to 8 LEDs in series. The current is sensed through a 0.1-ohm resistor.":"2ae4760b01dd.mp3","照葫芦画瓢：The device shuts down when the temperature exceeds the limit, and restarts once it drops by 20°C.":"4cd1863599a2.mp3","照葫芦画瓢：When the capacitor reaches 1.8 V, the soft-start cycle is completed and the input inrush current is eliminated.":"31f470283e48.mp3","a VIN dip triggering the UVLO":"b75e55c8ee00.mp3","The chip drives up to 8 LEDs in series. The current is sensed through a 0.1-ohm resistor.":"ad7867b50387.mp3","When the capacitor reaches 1.8 V, the soft-start cycle is completed and the input inrush current is eliminated.":"de7e960494d2.mp3","The device shuts down when the temperature exceeds the limit, and restarts once it drops by 20°C.":"9843bff4187d.mp3"};
+const AUDIO_MAP = {"convert":"31168275dcaa.mp3","a step-down DC-DC converter":"6dd29d08e1de.mp3","regulate":"15d3db1f0600.mp3","the regulated output voltage is adjustable":"26c36bab0e7d.mp3","deliver":"45a691469b88.mp3","while delivering up to 3.5A of output current":"c65b3fc106f1.mp3","adjust":"3b7770f7743e.mp3","the output voltage is adjustable from 0.6V to 3.3V":"da887f90c9a5.mp3","support":"434990c8a25d.mp3","can support the input voltage range from 2.8V to 5.5V":"93ef416adc6a.mp3","track":"368cc7b17925.mp3","VFB voltage will track the internal ramp voltage":"09b0f09a3d21.mp3","threshold":"f0598264a691.mp3","lower than threshold voltage 0.2V":"57fda2e285df.mp3","enable":"208f156d4a80.mp3","a logic-high enables the converter":"70e1df5e706f.mp3","shut down":"c1ef464daca7.mp3","forces the IC into shutdown mode":"9e488a5d8340.mp3","trigger":"c7d08e09a44d.mp3","the OCP will be triggered":"04f22368f3ab.mp3","exceed":"74af29db4c51.mp3","when the junction temperature exceeds 140°C":"b6461b21043b.mp3","sense":"f5743daa1b0c.mp3","the sensed valley inductor current":"5170c6fa3b9b.mp3","eliminate":"78a830428704.mp3","eliminate the need for an external Schottky diode":"ecb07f3f7c3a.mp3","optimize":"c14f7a753888.mp3","transient response to be optimized over a wide range of loads":"8d6873e32a30.mp3","internal":"d1efad72dc5b.mp3","the internal synchronous low on-resistance power switches":"24b90720f12e.mp3","external":"6a21b6995a06.mp3","via an external resistive divider":"89eadf058a2b.mp3","typical":"0b5e9ab9571b.mp3","The typical soft-start time is 2ms":"b829b7153293.mp3","available":"e4894ca167b0.mp3","The available input voltage range is from 2.8V to 5.5V":"16d611474af4.mp3","compliant":"0fbb03c7ab3a.mp3","RoHS compliant and Halogen Free":"65517fa6a5fb.mp3","hysteresis":"36a9c755c664.mp3","decreases below the hysteresis of 20°C":"9e8feb7cc1ba.mp3","reinstate":"4788c8ba13d6.mp3","the device reinstates the power up sequence":"b020cd73a2b4.mp3","VIN":"e37057717cdf.mp3","Supply voltage for internal control circuit":"dd864d38e9ae.mp3","FB":"30781f1fc2f9.mp3","Feedback input. This pin used to set the output voltage":"fe09a94a6dd1.mp3","EN":"aa85f1840e28.mp3","Enable control input. A logic-high enables the converter":"c0b652a3d3bd.mp3","PGOOD":"81457cf3c957.mp3","Power good indicator, pulled to high when FB is within 10%":"be69b0231ba3.mp3","GND":"eec5ca16eb7a.mp3","Power ground and analog ground":"603f3dbfa565.mp3","ripple":"2a263b152b6d.mp3","output voltage ripple":"a1946dd863a3.mp3","divider":"8d2495ce8108.mp3","an external resistive divider":"aaa4c6f76aad.mp3","The RT8086B is a high efficiency, synchronous step-down DC-DC converter. The available input voltage range is from 2.8V to 5.5V and the regulated output voltage is adjustable from 0.6V to 3.3V while delivering up to 3.5A of output current.":"493956b8c682.mp3","The XXX is a low-power wireless sensor. The supply voltage is from 1.8V to 3.6V, while consuming only 5µA in sleep mode.":"cf1b73c3eadf.mp3","When the load current increases, it causes a drop in the feedback voltage relative to the reference, then the COMP voltage rises to allow higher inductor current to match the load current.":"af258fe26314.mp3","When the temperature rises, it causes an increase in leakage current, then the controller reduces the output to protect the device.":"514674183db8.mp3","Once the die temperature decreases below the hysteresis of 20°C, the device reinstates the power up sequence.":"b50a45751350.mp3","Once the voltage returns within the normal range, the flag is cleared automatically.":"86de4c0aa58f.mp3","The device is a ... converter that supports ... —— 器件分类 + 能力":"ea8bcb8a0d66.mp3","When X exceeds / drops below Y, the IC will ... —— 条件触发行为":"f729161816de.mp3","... is adjustable from A to B while delivering up to C —— 参数范围 + 伴随能力":"07e068b34a74.mp3","What is the input voltage range of the RT8086B?":"77624b355e48.mp3","2.8V to 5.5V.":"be4eb197dd31.mp3","Why does the internal synchronous switch eliminate the need for an external Schottky diode?":"3e4a94d7e4ae.mp3","Because the internal low on-resistance power switches increase efficiency, so no external Schottky diode is needed.":"0446ba33eb39.mp3","According to 'Over-Current Protection', at what current is the OCP triggered?":"7102b0ab54ce.mp3","4.5A (min.) — the sensed valley inductor current over the current limit threshold.":"d936cfc3eb92.mp3","True or False: When EN is logic-low, the converter keeps running at full power.":"a51009d2810a.mp3","False. A logic-low forces the IC into shutdown mode.":"944849fafa6d.mp3","In your own words, describe what happens when the junction temperature exceeds 140°C.":"f0c2bd582f3e.mp3","The thermal shutdown forces the device to stop switching; it only restarts once the die falls 20°C below the trip point.":"84641cdb8ce3.mp3","What's the input range on this chip?":"0ef950e779ea.mp3","It supports 2.8 to 5.5 volts, and the output is adjustable from 0.6 to 3.3.":"9a0e5521dd07.mp3","Mine's dropping out under load. I think the feedback is sagging.":"c2cde1ddf0fe.mp3","Check FB — if VFB drops below 0.2V, the UV comparator trips and shuts the high-side MOSFET off.":"d04b01dbde43.mp3","Could it be thermal? It's pretty hot.":"a5519061a0ec.mp3","Maybe. The device stops switching above 140°C and only reinstates the sequence once it cools 20 degrees.":"cff849df91c7.mp3","Good call. I'll add more copper and recheck the threshold.":"08d30572af15.mp3","What's the input range on this chip? It supports 2.8 to 5.5 volts, and the output is adjustable from 0.6 to 3.3. Mine's dropping out under load. I think the feedback is sagging. Check FB — if VFB drops below 0.2V, the UV comparator trips and shuts the high-side MOSFET off. Could it be thermal? It's pretty hot. Maybe. The device stops switching above 140°C and only reinstates the sequence once it cools 20 degrees. Good call. I'll add more copper and recheck the threshold.":"99c2c095acb6.mp3","The RT8086B is a synchronous step-down converter from Richtek. Its output is adjustable from 0.6V to 3.3V and it can deliver up to 3.5A. It has internal switches, so no external diode is needed. If the feedback voltage drops below a threshold, the protection will trigger and the chip shuts down. It also stops switching when it gets too hot.":"1f2455e8744b.mp3","... reduces A, but also reduces B —— 权衡取舍（increase / decrease 成对出现）":"180b63897060.mp3","2.9 V to 18 V.":"e90f4aa996de.mp3","An internal thermal shutdown turns off the device when the typical junction temperature of 160°C is exceeded. The device restarts when the junction temperature drops by 15°C.":"ce0f930c2552.mp3","An undervoltage lockout prevents mis-operation of the device":"e4a4b9023d71.mp3","Analog and PWM dimming method option pin. Float this pin for PWM dimming":"374005e6dc69.mp3","At what junction temperature does the thermal shutdown turn off the device?":"4e0046667b56.mp3","COMP":"85a1cdddc59c.mp3","Check DIMC — for PWM dimming leave it floating, or the analog filter won't track the duty cycle.":"cbf7daaf2dbc.mp3","Could it be overheating? The board gets pretty hot.":"bb298fdb25f9.mp3","DIMC":"ce9c5da8396d.mp3","Enable pin. When the voltage of this pin falls below the enable threshold for more than 10 ms, the IC turns off":"7bbc9ba431ec.mp3","False. Float this pin for PWM dimming; a capacitor on DIMC configures analog dimming.":"24f0ac549248.mp3","Feedback pin for positive voltage regulation. A resistor connects to this pin to program LED current":"96dfffc97683.mp3","Float this pin for PWM dimming":"e6c7f197fabe.mp3","Good call. I'll add a thermal via and recheck the OVP threshold.":"e125be9c034e.mp3","How does the TPS61500 sense the LED current?":"874c814c6ec5.mp3","It takes 2.9 to 18 volts, and it drives up to ten high-brightness LEDs in series.":"515332964780.mp3","It takes ____ to ____ volts and drives up to ____ LEDs in series. If the junction exceeds ____°C, the device will ____ and restart after ____°C.":"d2855e0f850c.mp3","Maybe. It shuts down above 160°C and restarts once the junction drops 15 degrees.":"858c5b1ae92b.mp3","My LEDs are flickering at low dimming. I think the PWM duty cycle is too low.":"30a6ac0af2aa.mp3","OVP":"902c2c7d3016.mp3","Output of the transconductance error amplifier. An external RC network is connected to this pin":"86bdbc7157da.mp3","Overvoltage protection for LED driver. The voltage is 1.229 V":"95bffb0b1da2.mp3","SS":"d53aeb78abc8.mp3","SW":"6f56aa4e2561.mp3","Soft start programming pin. A capacitor between the SS pin and GND pin programs soft-start timing":"e8a0fc71458a.mp3","The TPS61500 has a built-in soft-start circuit that significantly reduces the start-up current spike and output voltage overshoot. When the device is enabled, an internal bias current (typically 6 μA) charges a capacitor (C3) on the SS pin. The voltage at the capacitor clamps the output of the internal error amplifier that determines the duty cycle of PWM control, thereby the input inrush current is eliminated.":"8c4844566b71.mp3","The TPS61500 integrates a 3-A, 40-V low side switch FET":"a9910fea52dd.mp3","The TPS61500 integrates a 3-A, 40-V low side switch FET for driving up to 10 high-brightness LEDs in series. The device regulates the FB pin voltage at 200 mV with current mode pulse width modulation (PWM) control, and the LED current is sensed through a low-value resistor in series with LEDs.":"1aff8873203b.mp3","The TPS61500 is a high-brightness LED driver from TI. It integrates a 3-A, 40-V switch and can drive up to 10 LEDs in series. It regulates the FB voltage at 200 mV and senses the LED current through a small resistor. It supports both analog and PWM dimming. If the junction temperature exceeds 160°C, an internal thermal shutdown turns the device off.":"ae6a17f71150.mp3","The device integrates a ... FET for driving ... —— 器件集成 + 用途":"cc004fc1c3ce.mp3","The device regulates the FB pin voltage at 200 mV":"1cc3f97ac242.mp3","The inductor transfers stored energy to replenish the output capacitor":"a5673ee163ae.mp3","The input pin to the IC. Connect VIN to a supply voltage between 2.9 V and 18 V":"fddf78456449.mp3","The output voltage can rise to potentially damaging levels, so the OVP pin programs an overvoltage threshold.":"dec6e721ac25.mp3","This is the switching node of the IC. Connect SW to the switched side of the inductor":"08541be0d4ed.mp3","Through a low-value resistor in series with the LEDs.":"74a42d43c56a.mp3","True or False: Floating the DIMC pin configures the device for analog dimming.":"7d0992f8c049.mp3","What happens when the FB pin is shorted to ground or an LED fails open?":"71dbe99dd921.mp3","What is the input voltage range of the TPS61500?":"6b424622fc4f.mp3","What's the input range on this LED driver?":"fdf8d1993019.mp3","What's the input range on this LED driver? It takes 2.9 to 18 volts, and it drives up to ten high-brightness LEDs in series. My LEDs are flickering at low dimming. I think the PWM duty cycle is too low. Check DIMC — for PWM dimming leave it floating, or the analog filter won't track the duty cycle. Could it be overheating? The board gets pretty hot. Maybe. It shuts down above 160°C and restarts once the junction drops 15 degrees. Good call. I'll add a thermal via and recheck the OVP threshold.":"fd1cfd05e61f.mp3","When X is exceeded / drops below Y, the device will ... —— 条件触发行为":"5bacbad1a087.mp3","When the typical junction temperature of 160°C is exceeded.":"2ce7900cd8c6.mp3","a built-in soft-start circuit":"88f997561a0a.mp3","a pulldown resistor to disable the device when it is floating":"ec3ab17983a6.mp3","a resistor connects to this pin to program LED current":"b5f131bd6e58.mp3","an external resistor divider":"bbccb6e8cb1d.mp3","an internal bias current charges a capacitor":"7f4e86d4b9ea.mp3","audible":"aa3b3b698347.mp3","built-in":"7fd5144c552f.mp3","clamp":"a597a055c00d.mp3","disable":"0aaa87422396.mp3","drive":"4aa1e7414849.mp3","eliminates the audible noise":"1b32540b093c.mp3","float":"546ade640b6e.mp3","for driving up to 10 high-brightness LEDs in series":"8df4f3720d97.mp3","high-brightness LEDs in series":"77c33b6db49a.mp3","integrate":"4e4aaf3fee16.mp3","mis-operation":"c6f87d8188b7.mp3","prevent":"9b0c41a084ce.mp3","prevents mis-operation of the device":"bb4633fbd753.mp3","program":"a9c449d4fa44.mp3","proportional":"ccad6422bcc4.mp3","reduce":"a6d0c789b244.mp3","replenish":"51bb08f65329.mp3","scaled proportional to the external PWM signal's duty cycle":"955103dcb6a1.mp3","series":"bef99584217a.mp3","significantly reduces the start-up current spike":"6215ba9e260e.mp3","the LED current is sensed through a low-value resistor":"118df96e3500.mp3","the input inrush current is eliminated":"8865b59ee7c1.mp3","the threshold set by the error amplifier output":"60ec240d0bf4.mp3","the voltage at the capacitor clamps the output of the error amplifier":"37683ce92d19.mp3","when the typical junction temperature of 160°C is exceeded":"97ee64b99223.mp3","照葫芦画瓢：The chip drives up to 8 LEDs in series. The current is sensed through a 0.1-ohm resistor.":"2ae4760b01dd.mp3","照葫芦画瓢：The device shuts down when the temperature exceeds the limit, and restarts once it drops by 20°C.":"4cd1863599a2.mp3","照葫芦画瓢：When the capacitor reaches 1.8 V, the soft-start cycle is completed and the input inrush current is eliminated.":"31f470283e48.mp3","a VIN dip triggering the UVLO":"b75e55c8ee00.mp3","The chip drives up to 8 LEDs in series. The current is sensed through a 0.1-ohm resistor.":"ad7867b50387.mp3","When the capacitor reaches 1.8 V, the soft-start cycle is completed and the input inrush current is eliminated.":"de7e960494d2.mp3","The device shuts down when the temperature exceeds the limit, and restarts once it drops by 20°C.":"9843bff4187d.mp3","synchronous":"1303c4f41a88.mp3","The RT8086B is a high efficiency, synchronous step-down DC-DC converter.":"c7f76aeb1fe0.mp3","comparator":"4092f21bd0e2.mp3","the high side P-MOSFET is turned on when the switch controller is set by the comparator and is turned off when the Ton comparator resets the switch controller.":"33823e44b614.mp3","reference":"b8af13ea9c8f.mp3","The error amplifier EA adjusts COMP voltage by comparing the feedback signal (VFB) from the output voltage with the internal 0.6V reference.":"7cbafa5ef569.mp3","ramp":"93939238f542.mp3","An internal current source charges an internal capacitor to build the soft-start ramp voltage.":"9d387a00ab47.mp3","valley":"dd2921cc76ee.mp3","The RT8086B provides over-current protection by detecting low side MOSFET valley inductor current.":"e52442871ed2.mp3","inductor":"c8b916162691.mp3","then the COMP voltage rises to allow higher inductor current to match the load current.":"bf9542721539.mp3","architecture":"efe79c321127.mp3","The RT8086B uses a constant on-time, current mode architecture.":"81c33681aa62.mp3","open drain":"cd88e8a0e17c.mp3","the PGOOD open drain output will be high impedance.":"0ac165626755.mp3","current limit":"8c04119f671a.mp3","If the sensed valley inductor current is over the current limit threshold (4.5A min.), the OCP will be triggered.":"efc2637013c1.mp3","hiccup":"a9d719491cf5.mp3","The output under voltage protection is designed to operate in Hiccup mode.":"eac39636b1e0.mp3","UVLO":"747160ed9045.mp3","The RT8086B has input Under Voltage Lockout protection (UVLO).":"7ce189f77804.mp3","transient":"f15455eb2972.mp3","When load transient occurs, the output capacitor supplies the load current before the controller can respond.":"7cadada91d52.mp3","In normal operation, the high side P-MOSFET is turned on when the switch controller is set by the comparator and is turned off when the Ton comparator resets the switch controller.":"6a75d960299b.mp3","In normal operation, the switch is closed when the controller is triggered by the sensor and is opened when the timer resets the circuit.":"62d06a7aafec.mp3","If the feedback voltage (VFB) is lower than threshold voltage 0.2V, the UV comparator's output will go high and the switch controller will turn off the high side MOSFET.":"cc8f66fe3ff6.mp3","If the sensed voltage is lower than the reference, the comparator will change state and the controller will shut down the power stage.":"bed8a7fa5145.mp3","The current mode constant on-time operation with internal compensation allows the transient response to be optimized over a wide range of loads and output capacitors.":"14c0b7bac250.mp3","The control scheme allows the output voltage to be regulated over a broad range of operating conditions.":"062338941c39.mp3","The RT8086B is a synchronous low voltage step-down converter that can support the input voltage range from 2.8V to 5.5V and the output current can be up to 3.5A. The RT8086B uses a constant on-time, current mode architecture. In normal operation, the high side P-MOSFET is turned on when the switch controller is set by the comparator and is turned off when the Ton comparator resets the switch controller. Low side MOSFET peak current is measured by internal RSENSE. The error amplifier EA adjusts COMP voltage by comparing the feedback signal (VFB) from the output voltage with the internal 0.6V reference.":"d0a5aef8239b.mp3","The RT8086B is a synchronous low voltage step-down converter that can support the input voltage range from 2.8V to 5.5V and the output current can be up to 3.5A.":"ba6427984615.mp3","Low side MOSFET peak current is measured by internal RSENSE.":"0dbd441d355c.mp3","The device implements an internal thermal shutdown function when the junction temperature exceeds 140°C. The thermal shutdown forces the device to stop switching when the junction temperature exceeds the thermal shutdown threshold. Once the die temperature decreases below the hysteresis of 20°C, the device reinstates the power up sequence.":"c85c4c43df35.mp3","The device implements an internal thermal shutdown function when the junction temperature exceeds 140°C.":"6e02af360032.mp3","The thermal shutdown forces the device to stop switching when the junction temperature exceeds the thermal shutdown threshold.":"f07d41985d69.mp3","When OCP is tripped, the RT8086B will keep the over current threshold level until the over current condition is removed.":"6f9d95b4fb05.mp3","low side switch":"bb2982e50faa.mp3","a 3-A/40-V low side switch FET":"b9c92cca6930.mp3","FET":"bf1e2d28ca9c.mp3","the internal switch FET is turned off":"d2dfc4bc12a3.mp3","slope compensation":"18541aa357fc.mp3","This slope compensation is necessary to avoid sub-harmonic oscillation":"1dd941024cae.mp3","sub-harmonic oscillation":"fd4a538b9d4f.mp3","sub-harmonic oscillation that is intrinsic to the current mode control":"5b271b11664c.mp3","duty cycle":"0038bea1840d.mp3","the duty cycle of the converter is determined by the PWM control comparator":"987d57d71f9e.mp3","oscillator":"308be888ec42.mp3","A ramp signal from the oscillator is added to the current ramp.":"83290a6993e5.mp3","error amplifier":"cbbf0fa50c34.mp3","The output of the error amplifier is connected to the COMP pin.":"43695d374ae7.mp3","compensation network":"a1fac48f18f4.mp3","An external compensation network is connected to the COMP pin to optimize the feedback loop for stability and transient response.":"5c75cd18b067.mp3","Schottky diode":"192a4b2d38e2.mp3","the external Schottky diode is forward biased":"5c4d640e5aba.mp3","inrush current":"53a8d6708fb3.mp3","thereby the input inrush current is eliminated":"d7e55a02f359.mp3","overshoot":"7d8f07f79c25.mp3","which significantly reduces the start-up current spike and output voltage overshoot":"cd4691e619cf.mp3","junction temperature":"914a362c1136.mp3","An internal thermal shutdown turns off the device when the typical junction temperature of 160°C is exceeded.":"f6ccd58b8ffc.mp3","When the inductor current rises to the threshold set by the error amplifier output, the power switch turns off and the external Schottky diode is forward biased. The inductor transfers stored energy to replenish the output capacitor and supply the load current.":"287a6049f83e.mp3","When the temperature rises above the limit set by the sensor, the device shuts down and the flag is latched internally.":"9d9ed75147ad.mp3","Once the capacitor reaches 1.8 V, the soft start cycle is completed and the soft start voltage no longer clamps the error amplifier output. Refer to Figure 14 and Figure 10 for the soft start waveform.":"d08fc6f771c4.mp3","Once the timer expires, the flag is cleared and the controller no longer limits the output current.":"1a96195e4faf.mp3","Therefore, although a PWM signal is used for brightness dimming, only the LED DC current is modulated. This eliminates the audible noise which often occurs when the LED current is pulsed during PWM dimming.":"b12e381c8801.mp3","Although the supply is noisy, only the filtered voltage is fed to the reference pin.":"b9530831768d.mp3","The PWM control circuitry turns on the switch at the beginning of each switching cycle. The input voltage is applied across the inductor and stores the energy as inductor current ramps up. During this portion of the switching cycle, the load current is provided by the output capacitor. When the inductor current rises to the threshold set by the error amplifier output, the power switch turns off and the external Schottky diode is forward biased. The inductor transfers stored energy to replenish the output capacitor and supply the load current. This operation repeats each switching cycle. As shown in the block diagram, the duty cycle of the converter is determined by the PWM control comparator which compares the error amplifier output and the current signal.":"2dee66458f0b.mp3","The PWM control circuitry turns on the switch at the beginning of each switching cycle.":"96e6fdd2c305.mp3","The input voltage is applied across the inductor and stores the energy as inductor current ramps up.":"f5dcfd264a15.mp3","During this portion of the switching cycle, the load current is provided by the output capacitor.":"9631e738ab30.mp3","When the inductor current rises to the threshold set by the error amplifier output, the power switch turns off and the external Schottky diode is forward biased.":"84b9054dfac9.mp3","The inductor transfers stored energy to replenish the output capacitor and supply the load current.":"b5cdd76ffe6c.mp3","This operation repeats each switching cycle.":"3f8b6073b513.mp3","As shown in the block diagram, the duty cycle of the converter is determined by the PWM control comparator which compares the error amplifier output and the current signal.":"b8d2c989d218.mp3","The TPS61500 has a built-in soft start circuit which significantly reduces the start-up current spike and output voltage overshoot. When the IC is enabled, an internal bias current (6-μA typically) charges a capacitor (C3) on the SS pin. The voltage at the capacitor clamps the output of the internal error amplifier that determines the duty cycle of PWM control, thereby the input inrush current is eliminated. Once the capacitor reaches 1.8 V, the soft start cycle is completed and the soft start voltage no longer clamps the error amplifier output. Refer to Figure 14 and Figure 10 for the soft start waveform. A 47-nF capacitor eliminates the output overshoot and reduces the peak inductor current for most applications. When the EN is pulled low for 10-ms, the IC enters shutdown and the SS capacitor discharges through a 5-kΩ resistor for the next soft start.":"428367fb8e0b.mp3","The TPS61500 has a built-in soft start circuit which significantly reduces the start-up current spike and output voltage overshoot.":"57ba06155619.mp3","When the IC is enabled, an internal bias current (6-μA typically) charges a capacitor (C3) on the SS pin.":"237908083577.mp3","The voltage at the capacitor clamps the output of the internal error amplifier that determines the duty cycle of PWM control, thereby the input inrush current is eliminated.":"52f5c62e3a9c.mp3","Once the capacitor reaches 1.8 V, the soft start cycle is completed and the soft start voltage no longer clamps the error amplifier output.":"466ce1a5121d.mp3","Refer to Figure 14 and Figure 10 for the soft start waveform.":"55a5527dbd30.mp3","A 47-nF capacitor eliminates the output overshoot and reduces the peak inductor current for most applications.":"0c28762258d7.mp3","When the EN is pulled low for 10-ms, the IC enters shutdown and the SS capacitor discharges through a 5-kΩ resistor for the next soft start.":"5accdbf16df4.mp3","The undervoltage lockout threshold is set below minimum operating voltage of 2.9 V to avoid any transient VIN dip triggering the UVLO and causing the device to reset.":"bb313440695d.mp3","Therefore, although a PWM signal is used for brightness dimming, only the LED DC current is modulated.":"6e37e68bb656.mp3"};
 let voices = [], voice = null;
 // 本地语音优先（不走网络、不会一顿一顿），云端 Google 排最后
 const VOICE_PREFER = ["Microsoft Aria","Microsoft Jenny","Microsoft Zira","Samantha","Google US English"];
@@ -730,25 +1740,32 @@ function speakAll(text){ speak(text, null); }
 function stopSpeak(){ if(_audio){ _audio.pause(); _audio.currentTime=0; } if("speechSynthesis" in window) speechSynthesis.cancel(); clearSpeaking(); }
 
 /* ============ 侧栏 ============ */
-const MODULES = ["概览","生词表","长难句","阅读理解","口语实战","复述与自测"];
+const MODULES = ["概览","生词表","长难句","整段精读","语法专栏","阅读理解","口语实战","复述与自测"];
 function renderNav(){
+  // 当前期被隐藏时，回退到第一个可见期，避免下拉框空白
+  if(state.hiddenIssues[curIssue]){
+    const vis = ISSUES.findIndex((_,i)=>!state.hiddenIssues[i]);
+    if(vis>=0) curIssue=vis;
+  }
   const nav = document.getElementById("nav");
-  let h = `<div class="nav-label">课程期数</div>`;
-  ISSUES.forEach((iss,i)=>{
-    if(state.hiddenIssues[i]) return;
-    h += `<div class="issue-item ${i===curIssue?'active':''}" onclick="selectIssue(${i})">
-      <div class="t">${iss.title}</div><div class="s">${iss.subtitle}</div></div>`;
-  });
-  h += `<div class="nav-label">学习模块</div><div class="mod-list">`;
+  let h = `<div class="nav-label">学习模块</div><div class="mod-list">`;
   MODULES.forEach((m,i)=>{
     h += `<div class="mod-item ${i===curModule?'active':''}" onclick="selectModule(${i})">${i+1}. ${m}</div>`;
   });
   h += `</div>`;
   h += `<div class="nav-label">平台工具</div><div class="mod-list">
-    <div class="mod-item" onclick="openPlatform()" style="color:var(--accent2);font-weight:600">🌐 全局词库 / 平台</div>
+    <div class="mod-item" onclick="openPlatform()" style="color:var(--accent);font-weight:700">🌐 全局词库 / 平台</div>
   </div>`;
   nav.innerHTML = h;
+  // 同步合并后的期数下拉：隐藏的期不列出
+  const sel = document.getElementById("issueSel");
+  if(sel){
+    sel.innerHTML = ISSUES.map((iss,i)=>state.hiddenIssues[i]?'':
+      `<option value="${i}" ${i===curIssue?'selected':''}>${iss.title}${iss.subtitle?' · '+iss.subtitle:''}</option>`).join('');
+    sel.value = String(curIssue);
+  }
 }
+function changeIssue(v){ selectIssue(parseInt(v,10)); }
 function selectIssue(i){ curIssue=i; curModule=0; stopSpeak(); render(); }
 function selectModule(i){ curModule=i; stopSpeak(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
 
@@ -1003,7 +2020,7 @@ function render(){
   document.getElementById("topSrc").textContent = iss.source;
   renderNav();
   const c = document.getElementById("content");
-  const views = [viewOverview,viewVocab,viewSentences,viewReading,viewDialogue,viewRetell];
+  const views = [viewOverview,viewVocab,viewSentences,viewPassages,viewGrammar,viewReading,viewDialogue,viewRetell];
   c.innerHTML = views[curModule](iss);
   updateCounts();
 }
@@ -1105,8 +2122,48 @@ function viewSentences(iss){
   return h+"</div>";
 }
 
+function viewPassages(iss){
+  let h = sectionHead("③","整段精读","把 datasheet 原文段落逐句拆开：先看整段，再看逐句对照和语法点。");
+  (iss.passages || []).forEach((p,i)=>{
+    h += `<div class="card">
+      <div class="group-title">${p.title}</div>
+      <div class="ref">📄 ${p.source}</div>
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-top:8px">
+        <div class="passage-en" style="flex:1">${p.en}</div>
+        <button class="mini-speak" onclick="speakAll(${q(p.en)},this)">🔊 整段</button>
+      </div>
+      <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--accent2);font-size:13px">显示中文译文</summary>
+        <div class="passage-cn">${p.cn}</div></details>
+      <div class="group-title" style="margin:16px 0 4px">逐句拆解</div>
+      ${p.notes.map(n=>`<div class="note-row">
+        <div class="note-en">${n.en} <button class="mini-speak" onclick="speak(${q(n.en)},this)">🔊</button></div>
+        <div class="note-cn">${n.cn}</div>
+        <div class="note-tip">💡 ${n.tip}</div>
+      </div>`).join("")}
+    </div>`;
+  });
+  return h+"</div>";
+}
+
+function viewGrammar(iss){
+  let h = sectionHead("④","语法专栏","从 datasheet 真实句子里学语法：不背规则，看它怎么用到。");
+  (iss.grammar || []).forEach(g=>{
+    h += `<div class="card">
+      <div class="group-title">${g.title}</div>
+      <div class="grammar-intro">${g.intro}</div>
+      ${g.examples.map(e=>`<div class="grammar-ex">
+        <div class="en">${e.en} <button class="mini-speak" onclick="speak(${q(e.en)},this)">🔊</button></div>
+        <div class="cn">${e.cn}</div>
+        <div class="note">📌 ${e.note}</div>
+      </div>`).join("")}
+      <div class="grammar-tip">✅ ${g.tip}</div>
+    </div>`;
+  });
+  return h+"</div>";
+}
+
 function viewReading(iss){
-  let h = sectionHead("③","阅读理解","先不看答案自己答，再展开对照原文检查。");
+  let h = sectionHead("⑤","阅读理解","先不看答案自己答，再展开对照原文检查。");
   iss.reading.forEach((r,i)=>{
     const key = curIssue+"_q"+i, open = !!state.answers[key];
     h += `<div class="card">
@@ -1126,7 +2183,7 @@ function viewReading(iss){
 }
 
 function viewDialogue(iss){
-  let h = sectionHead("④","口语实战","场景：两位工程师在 debug 一块板子。先跟读，再脱稿替换参数演练。");
+  let h = sectionHead("⑥","口语实战","场景：两位工程师在 debug 一块板子。先跟读，再脱稿替换参数演练。");
   h += `<div class="card">`;
   iss.dialogue.forEach(l=>{
     h += `<div class="dlg-line">
@@ -1151,7 +2208,7 @@ function viewDialogue(iss){
 }
 
 function viewRetell(iss){
-  let h = sectionHead("⑤","复述与自测","合上内容，用自己的话输出——这是把「看懂」变「会说」的关键一步。");
+  let h = sectionHead("⑦","复述与自测","合上内容，用自己的话输出——这是把「看懂」变「会说」的关键一步。");
   h += `<div class="card">
     <div class="group-title">Output Challenge</div>
     <p>${iss.retell.prompt}</p>
